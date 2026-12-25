@@ -1,6 +1,32 @@
+import { headers } from "next/headers";
+import { parseFilters, type SearchParams, type View } from "@/features/leads/filters";
+import { LeadsScreen } from "@/features/leads/leads-screen";
+import { requireViewer } from "@/server/context";
+import { deps } from "@/server/infrastructure/container";
+import { leadRows, selectOptions } from "@/server/queries";
+
 export const metadata = { title: "Leads" };
 
-// Placeholder: this page is built in its own phase.
-export default function Page() {
-  return <h1 className="h1">Leads</h1>;
+export default async function Page({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const v = await requireViewer();
+  const sp = await searchParams;
+  const filters = parseFilters(sp);
+  const d = deps();
+  const opts = selectOptions(d, v.ctx);
+  // Phones open on the board, wider screens on the list; the user agent picks the first paint.
+  const asked = sp.view === "board" || sp.view === "list" ? (sp.view as View) : undefined;
+  const view: View = asked ?? (/Mobi/i.test((await headers()).get("user-agent") ?? "") ? "board" : "list");
+  return (
+    <LeadsScreen
+      rows={leadRows(d, v.ctx, filters)}
+      total={leadRows(d, v.ctx).length}
+      filters={filters}
+      view={view}
+      now={v.ctx.now}
+      agencyName={v.agency.name}
+      canAssign={v.ctx.role !== "agent"}
+      projects={opts.projects}
+      agents={opts.team.filter((u) => u.role !== "owner")}
+    />
+  );
 }
