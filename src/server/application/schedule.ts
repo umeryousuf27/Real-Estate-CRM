@@ -119,7 +119,12 @@ export function bookMeeting(deps: Deps, ctx: Ctx, input: MeetingInput): Result<C
   const project = deps.db.get("projects", projectId);
   if (!project || project.agencyId !== ctx.agencyId) return fail("validation", "Choose a project", { projectId: "Choose a project" });
   const draft = { startsAt: input.startsAt, durationMin: input.durationMin };
-  const overlaps = deps.db.list("meetings", ctx.agencyId).filter((m) => !m.cancelledAt && meetingsOverlap(m, draft));
+  // Only meetings the viewer may see: an agent must not learn about other agents' leads through a clash.
+  const visible = (m: Meeting) => {
+    const l = deps.db.get("leads", m.leadId);
+    return !!l && canSeeLead(ctx, l);
+  };
+  const overlaps = deps.db.list("meetings", ctx.agencyId).filter((m) => !m.cancelledAt && meetingsOverlap(m, draft) && visible(m));
   return ok(
     deps.db.transaction(ctx.agencyId, (tx) => {
       const { meeting } = pairIn(deps, ctx, tx, lead, input.type, input.startsAt, MEETING_TYPE_LABEL[input.type], input.durationMin, input.place, projectId);
