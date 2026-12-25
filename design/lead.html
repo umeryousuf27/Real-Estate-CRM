@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruvia CRM — Lead</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Oswald:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light;--ground:#D9D2C4;--surface:#F2EEE4;--ink:#1C1A16;--muted:#554E42;--line:#C9C1B0;--action:#0A6BAA;--onaction:#fff;--hot:#B81F6A;--warm:#AD430B;--cold:#2F5A86;--pin:#A8C020;--control:#746B58;--ease:cubic-bezier(.16,1,.3,1)}
+:root[data-theme=dark]{color-scheme:dark;--ground:#14120F;--surface:#1F1C17;--ink:#F2EEE4;--muted:#A59B8B;--line:#38332A;--action:#0C93E7;--onaction:#06121C;--hot:#FF62AE;--warm:#FF8A45;--cold:#7FB4E4;--pin:#C7E63B;--control:#7A7262}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ground);color:var(--ink);font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+::selection{background:var(--pin);color:#14120F}
+:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:1px solid var(--control);background:none;border-radius:8px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:500;white-space:nowrap;transition:border-color .15s,background-color .15s,color .15s,transform .1s}
+button:hover,.btn:hover{border-color:var(--ink)}
+button:active,.btn:active{transform:scale(.97)}
+button:disabled{cursor:not-allowed;opacity:.5}
+[hidden]{display:none!important}
+.primary{background:var(--action);border-color:var(--action);color:var(--onaction);font-weight:600}
+.wa{border-color:var(--action);color:var(--action);font-weight:600}
+.wa:hover{border-color:var(--ink)}
+.wa.primary{color:var(--onaction)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+header .wrap{display:flex;align-items:center;gap:32px;min-height:72px}
+.brand{display:flex;align-items:center;gap:8px;font:600 22px 'Oswald',sans-serif;letter-spacing:.02em}
+.brand svg{color:var(--pin)}
+nav{display:flex;gap:4px;margin-right:auto}
+nav a,nav span{padding:10px 12px;color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--ink)}
+nav span[aria-disabled]{opacity:.5;cursor:not-allowed}
+nav [aria-current]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px var(--action)}
+main{padding-bottom:48px}
+.crumb{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--muted);text-decoration:none}
+.crumb:hover{color:var(--ink)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.panel{background:var(--surface);border-radius:12px;padding:20px}
+h1{font:600 28px/1.15 'Oswald',sans-serif}
+h2{font-size:15px;font-weight:600}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+.head p{color:var(--muted);font-size:13px}
+.title{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.temp{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:13px}
+.title .temp{font-size:15px}
+.hot{color:var(--hot)}.warm{color:var(--warm)}.cold{color:var(--cold)}
+.tag{border:1px solid var(--line);border-radius:5px;padding:0 6px;color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;color:var(--muted);font-size:13px;margin-top:8px}
+.due{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:10px;font-weight:600}
+.due .linkish{border:0;min-height:44px;padding:0 4px;color:var(--action);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.due:empty{display:none}
+.metaPhone{display:none}
+/* Stage bar: this lead's place on the tape */
+.rail{display:grid;grid-template-columns:repeat(6,1fr);position:relative}
+.tick{flex-direction:column;justify-content:flex-start;gap:0;border:0;border-radius:6px;padding:16px 0 8px;min-width:0}
+.tick:hover{background:var(--ground)}
+.tick:active{transform:none}
+.tick small{font-size:12px;line-height:1.3;color:var(--muted)}
+.tick i{display:block;align-self:stretch;height:20px;margin:4px 0 6px;border-bottom:2px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 10%) bottom/100% 7px no-repeat,linear-gradient(var(--ink),var(--ink)) center bottom/2px 20px no-repeat}
+.tick.ahead i{border-bottom-style:dashed;border-bottom-color:var(--control);background:linear-gradient(var(--control),var(--control)) center bottom/2px 12px no-repeat}
+.tick b{font-size:13px;font-weight:500;color:var(--muted)}
+.tick.done b,.tick[aria-current] b{color:var(--ink)}
+.tick[aria-current]{background:var(--ground)}
+.tick[aria-current] b{font-weight:600}
+.rail .pin{position:absolute;top:2px;left:0;pointer-events:none;transform:translate(calc(var(--x,0px) - 50%),var(--y,0px));transition:transform .42s var(--ease)}
+.tabs{display:flex;gap:4px;position:relative;border-bottom:1px solid var(--line);margin:-4px 0 4px;overflow-x:auto}
+.tabs button{border:0;border-radius:6px 6px 0 0;min-height:48px;padding:0 14px;color:var(--muted);gap:8px}
+.tabs button:hover{color:var(--ink);background:var(--ground)}
+.tabs button:active{transform:none}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:600}
+.tabs b{font:600 20px/1 'Oswald',sans-serif}
+.ind{position:absolute;left:0;bottom:-1px;height:2px;width:100px;background:var(--action);transform-origin:0 0;transform:translateX(var(--x,0)) scaleX(var(--s,0));transition:transform .32s var(--ease)}
+ul{list-style:none}
+/* Timeline: entries hang off one vertical ink tape */
+.timeline{--tw:112px;position:relative}
+.timeline::before{content:'';position:absolute;left:calc(var(--tw) - 2px);top:8px;bottom:8px;width:2px;background:var(--ink)}
+.timeline li{display:grid;grid-template-columns:var(--tw) minmax(0,1fr);gap:0 18px;padding:12px 0}
+.timeline .when{position:relative;padding-right:16px;text-align:right;color:var(--muted);font-size:12px;line-height:1.35}
+.timeline .when b{display:block;font-size:13px;color:var(--ink);font-weight:600}
+.timeline .when::after{content:'';position:absolute;right:-2px;top:8px;width:12px;height:2px;background:var(--ink)}
+.timeline .what{display:flex;gap:8px;align-items:flex-start}
+.timeline .what svg{flex:none;margin-top:2px;color:var(--muted)}
+.timeline .what small{display:block;color:var(--muted);font-size:13px}
+.rows li{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.rows li:first-child{border-top:0}
+.rows .when{font-weight:600}
+.rows .when small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.rows .what{display:flex;gap:8px;align-items:flex-start}
+.rows .what svg{flex:none;margin-top:2px;color:var(--muted)}
+.rows .what small{display:block;color:var(--muted);font-size:13px}
+.late{display:inline-flex;align-items:center;gap:4px}
+.empty{color:var(--muted);padding:24px 0}
+.notes form{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.notes .bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+textarea,input,select{min-height:44px;background:var(--ground);border:1px solid var(--control);border-radius:8px;padding:0 12px;width:100%;caret-color:var(--action)}
+textarea{padding:10px 12px;min-height:80px;resize:vertical}
+.note{padding:14px 0;border-top:1px solid var(--line)}
+.note p{white-space:pre-wrap}
+.note small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.contact .num{font:600 22px/1.2 'Oswald',sans-serif;letter-spacing:.01em}
+.contact .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.actions{display:flex;flex-direction:column;gap:8px}
+.actions .btn,.actions button{justify-content:flex-start}
+.actions svg{color:var(--muted)}
+.actions .primary svg{color:inherit}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--control);border-radius:8px;padding:3px;gap:2px}
+.seg button{border:0;min-height:38px;padding:0 8px;border-radius:5px;color:var(--muted);gap:6px}
+.seg button[aria-pressed=true]{background:var(--ground);color:var(--ink);font-weight:600}
+.seg button:disabled{opacity:.45}
+.seg button:disabled[aria-pressed=true]{opacity:1;color:var(--ink)}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+dl{display:grid;grid-template-columns:96px 1fr;gap:10px 12px}
+dt{color:var(--muted)}
+dd{font-weight:500}
+.sticky{display:none}
+.toast{position:fixed;left:50%;bottom:24px;z-index:5;display:flex;align-items:center;gap:16px;padding:6px 6px 6px 16px;border-radius:12px;background:var(--ink);color:var(--surface);transform:translateX(-50%);transition:opacity .15s,transform .15s;max-width:calc(100% - 28px)}
+.toast[hidden]{display:flex!important;opacity:0;transform:translate(-50%,8px);visibility:hidden;pointer-events:none;transition:opacity .15s,transform .15s,visibility 0s .15s}
+.toast button{border-color:transparent;color:var(--surface);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.toast button:hover{border-color:var(--surface)}
+dialog{margin:auto;width:min(440px,calc(100% - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;max-height:calc(100% - 32px)}
+dialog[open]{animation:enter .22s var(--ease)}
+dialog::backdrop{background:rgba(10,9,7,.6)}
+dialog form{display:flex;flex-direction:column;gap:14px}
+dialog label{display:flex;flex-direction:column;gap:4px;font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dlg-actions{display:flex;justify-content:flex-end;gap:8px}
+.sheet{margin:auto auto 0;width:100%;max-width:520px;border-radius:14px 14px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet .actions{margin-top:12px}
+.enter{animation:enter .26s var(--ease) backwards}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}}
+.sample{color:var(--muted);font-size:12px;margin-top:16px}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+/* Narrower screens: one column, contact and actions move to a bar at the bottom */
+@media (max-width:1000px){
+  .layout{display:flex;flex-direction:column;align-items:stretch}
+  .main,.side{display:contents}
+  .headPanel{order:1}.stagePanel{order:2}.req{order:3}.tabsPanel{order:4}
+  .side .contact,.side .actionsPanel{display:none}
+  .metaPhone{display:inline}
+  main{padding-bottom:110px}
+  .sticky{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:3;padding:8px 24px calc(8px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
+  .toast{bottom:88px}
+}
+@media (max-width:760px){
+  .wrap{padding:0 14px}
+  header .wrap{gap:8px;justify-content:space-between}
+  nav{position:fixed;inset:auto 0 0 0;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);gap:0;z-index:2;padding-bottom:env(safe-area-inset-bottom)}
+  nav a,nav span{font-size:11px;text-align:center;padding:16px 0}
+  nav [aria-current]{box-shadow:inset 0 2px var(--action)}
+  main{padding-bottom:160px}
+  .panel{padding:14px 12px}
+  .rail{grid-template-columns:repeat(3,1fr);row-gap:6px}
+  .timeline{--tw:100px}
+  .tabs{gap:0}.tabs button{flex:1;padding:0 4px;gap:4px;font-size:13px}.tabs b{font-size:18px}
+  .timeline .when b{white-space:nowrap}
+  .rows li{grid-template-columns:minmax(0,1fr) auto}
+  .rows .when{grid-column:1/-1}
+  .sticky{bottom:calc(52px + env(safe-area-inset-bottom));padding:8px 14px}
+  .toast{bottom:calc(124px + env(safe-area-inset-bottom))}
+}
+@media (min-width:761px){.navmore{display:none}}
+@media (prefers-reduced-motion:reduce){
+  .rail .pin,.ind{transition:none}
+  .enter,dialog[open]{animation:fade .12s backwards}
+  .enter{animation-delay:0s!important}
+  button:active,.btn:active{transform:none}
+  .toast,.toast[hidden]{transform:translateX(-50%)}
+  @keyframes fade{from{opacity:0}}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg width="16" height="22" viewBox="0 0 16 22" aria-hidden="true"><path d="M2 1v20" stroke="var(--ink)" stroke-width="2"/><path d="M3 2l12 4-12 4z" fill="currentColor" stroke="var(--ink)" stroke-linejoin="round"/></svg>
+      PRUVIA
+    </div>
+    <nav aria-label="Main">
+      <a href="dashboard.html">Dashboard</a><a href="leads.html" aria-current="page">Leads</a><a href="followups.html">Follow-ups</a><a href="meetings.html">Meetings</a><span class="navmore" aria-disabled="true">More</span>
+    </nav>
+    <button id="theme" type="button">Dark</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <a class="crumb" href="leads.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>Leads</a>
+  <div class="layout">
+    <div class="col main">
+      <section class="headPanel" aria-labelledby="name">
+        <div class="title"><h1 id="name"></h1><span id="tempMark"></span></div>
+        <div class="meta" id="meta"></div>
+        <p class="due" id="due"></p>
+      </section>
+
+      <section class="panel stagePanel" aria-labelledby="stageTitle">
+        <div class="head"><h2 id="stageTitle">Stage</h2><p id="stageHint"></p></div>
+        <div class="rail" id="rail" role="group" aria-label="Pipeline stage"></div>
+      </section>
+
+      <section class="panel tabsPanel" aria-label="History">
+        <div class="tabs" role="tablist" aria-label="Lead history" id="tabs"><span class="ind" id="ind" aria-hidden="true"></span></div>
+        <div id="panel" role="tabpanel" tabindex="-1"></div>
+      </section>
+    </div>
+
+    <aside class="col side" aria-label="Contact and actions">
+      <section class="panel contact" aria-labelledby="contactTitle">
+        <div class="head"><h2 id="contactTitle">Contact</h2></div>
+        <div class="num" id="phone"></div>
+        <div class="btns" id="contactBtns"></div>
+      </section>
+      <section class="panel actionsPanel" aria-labelledby="actTitle">
+        <div class="head"><h2 id="actTitle">Actions</h2></div>
+        <div class="actions" id="actions"></div>
+        <div style="margin-top:16px">
+          <div class="head" style="margin-bottom:8px"><h2 id="tempTitle">Temperature</h2></div>
+          <div class="seg" role="group" aria-labelledby="tempTitle" id="tempSeg"></div>
+          <p class="hint" id="tempHint" hidden>Hot since the site visit</p>
+        </div>
+      </section>
+      <section class="panel req" aria-labelledby="reqTitle">
+        <div class="head"><h2 id="reqTitle">Requirements</h2><a class="btn" id="editBtn" href="lead-form.html" style="min-height:36px;padding:0 10px;font-size:13px">Edit</a></div>
+        <dl id="req"></dl>
+      </section>
+    </aside>
+  </div>
+  <p class="sample">Sample data for design review. No real leads or phone numbers. The clock is fixed at Friday 25 December, 1:30 pm.</p>
+</main>
+
+<div class="sticky" id="sticky"></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><button type="button" id="undo">Undo</button></div>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
+  <h2 id="sheetTitle">Actions</h2>
+  <div class="actions" id="sheetActions"></div>
+  <div style="margin-top:16px">
+    <p style="font-weight:500;margin-bottom:8px" id="sheetTempTitle">Temperature</p>
+    <div class="seg" role="group" aria-labelledby="sheetTempTitle" id="sheetTemp"></div>
+  </div>
+  <div class="dlg-actions" style="margin-top:16px"><button type="button" id="sheetClose">Close</button></div>
+</dialog>
+
+<dialog id="fuDlg" aria-labelledby="fuTitle">
+  <form method="dialog" id="fuForm">
+    <h2 id="fuTitle">Schedule follow-up</h2>
+    <label>Type<select name="type"><option value="call">Call</option><option value="whatsapp">WhatsApp</option><option value="visit">Site visit</option><option value="meeting">Office meeting</option></select></label>
+    <div class="two"><label>Date<input type="date" name="date" required value="2026-12-27"></label><label>Time<input type="time" name="time" required value="11:00"></label></div>
+    <label>Note<input name="note" maxlength="100" autocomplete="off" placeholder="What to do"></label>
+    <div class="dlg-actions"><button value="cancel" formnovalidate>Cancel</button><button value="save" class="primary">Schedule</button></div>
+  </form>
+</dialog>
+
+<dialog id="mtDlg" aria-labelledby="mtTitle">
+  <form method="dialog" id="mtForm">
+    <h2 id="mtTitle">Book meeting</h2>
+    <div class="two"><label>Type<select name="type" id="mtType"><option value="visit">Site visit</option><option value="meeting">Office meeting</option></select></label>
+    <label>Place<select name="place" id="mtPlace"><option value="site">Project site</option><option value="office">Pruvia office</option></select></label></div>
+    <div class="two"><label>Date<input type="date" name="date" required value="2026-12-28"></label><label>Start<input type="time" name="time" required value="11:00" step="900"></label></div>
+    <label>Length<select name="dur"><option value="30">30 min</option><option value="60" selected>1 hour</option><option value="90">1 h 30</option></select></label>
+    <div class="dlg-actions"><button value="cancel" formnovalidate>Cancel</button><button value="save" class="primary">Book</button></div>
+  </form>
+</dialog>
+
+<script>
+const PROJECTS=['Chapal Courtyard 3','Arabian Park View','Double A Avenue'];
+const P={c:0,a:1,d:2};
+const STAGES=['New','Contacted','Interested','Visit scheduled','Negotiation','Closed'];
+// Same sample leads as the other prototypes; keep the lists in step.
+const leads=[
+ [1,'Ayesha Khan','0300 555 0142','c',2,'warm',1,0,'Meta ad','Kamran'],[2,'Bilal Ahmed','0321 555 0187','a',3,'warm',1,1,'WhatsApp','Zainab'],[3,'Hina Raza','0333 555 0119','d',3,'warm',1,0,'Referral','Kamran'],
+ [4,'Sana Tariq','0345 555 0163','d',4,'hot',1,1,'Meta ad','Usman'],[5,'Omar Siddiqui','0301 555 0128','c',1,'cold',0,0,'Meta ad','Mehwish'],[6,'Farhan Ali','0312 555 0171','a',0,'cold',0,0,'WhatsApp','Zainab'],
+ [7,'Nadia Sheikh','0300 555 0195','c',5,'hot',1,1,'Walk-in','Usman'],[8,'Imran Qureshi','0322 555 0134','d',0,'warm',0,0,'Meta ad','Kamran'],[9,'Rabia Hassan','0334 555 0156','c',1,'warm',1,0,'Referral','Mehwish'],
+ [10,'Danish Malik','0302 555 0177','a',2,'hot',1,0,'Meta ad','Usman'],[11,'Mahnoor Iqbal','0315 555 0102','c',0,'cold',0,0,'Meta ad','Zainab'],[12,'Asad Butt','0346 555 0149','d',2,'warm',1,0,'WhatsApp','Kamran'],
+ [13,'Zara Ahmed','0300 555 0181','a',3,'hot',1,0,'Meta ad','Mehwish'],[14,'Kashif Mirza','0323 555 0124','c',1,'cold',0,0,'Walk-in','Usman'],[15,'Sobia Nawaz','0333 555 0166','d',4,'hot',1,1,'Referral','Zainab'],
+ [16,'Waqar Hussain','0301 555 0138','a',0,'warm',1,0,'Meta ad','Kamran'],[17,'Fatima Zaidi','0312 555 0193','c',2,'warm',1,0,'WhatsApp','Mehwish'],[18,'Usama Rehman','0345 555 0115','d',1,'cold',0,0,'Meta ad','Usman'],
+ [19,'Amna Siddiqui','0321 555 0159','a',5,'hot',1,1,'Referral','Zainab'],[20,'Hamza Sheikh','0334 555 0172','c',3,'warm',1,0,'Meta ad','Kamran'],[21,'Mariam Javed','0302 555 0145','d',0,'cold',0,0,'WhatsApp','Mehwish'],
+ [22,'Saad Akhtar','0315 555 0188','a',1,'warm',1,0,'Meta ad','Usman'],[23,'Iqra Shah','0346 555 0131','c',2,'cold',0,0,'Walk-in','Zainab'],[24,'Yasir Khan','0300 555 0107','d',4,'warm',1,1,'Meta ad','Kamran']
+].map(([id,name,phone,p,stage,temp,q,v,source,agent])=>({id,name,phone,project:PROJECTS[P[p]],stage,temp,qualified:!!q,visited:!!v,source,agent}));
+// Requirements are sample wishes of the lead, not claims about the projects.
+const TYPES=['Plot','House','Apartment','Commercial'],SIZES=['120 sq yd','5 marla','240 sq yd','10 marla','80 sq yd'],BUDGETS=[[60,90],[80,120],[120,180],[45,70],[150,250]];
+const reqOf=l=>({type:TYPES[l.id%4],size:SIZES[l.id%5],purpose:l.id%3?'Living':'Investment',budget:BUDGETS[l.id%5]});
+
+const NOW=new Date(2026,11,25,13,30),at=(d,h,m)=>new Date(2026,11,25+d,h,m);
+const params=new URLSearchParams(location.search);
+const lead=leads.find(l=>l.id===+params.get('id'))||leads.find(l=>l.id===4);
+const req=reqOf(lead);
+
+// This lead's follow-ups and meetings match followups.html and meetings.html.
+const ALL_FU=[
+ {lead:4,type:'call',note:'Call after site visit',due:at(0,11,30)},{lead:2,type:'whatsapp',note:'Send payment plan after visit',due:at(0,12,30)},
+ {lead:1,type:'call',note:'Confirm visit time',due:at(0,13,5)},{lead:3,type:'visit',note:'Site visit at Double A Avenue',due:at(0,15,40)},
+ {lead:13,type:'call',note:'Share the floor plan',due:at(0,16,30)},{lead:10,type:'whatsapp',note:'Send the booking form',due:at(0,18,0)},
+ {lead:20,type:'visit',note:'Site visit at Chapal Courtyard 3',due:at(1,11,0)},{lead:15,type:'call',note:'Talk through the payment plan',due:at(1,14,0)},
+ {lead:9,type:'whatsapp',note:'Send the location pin',due:at(1,17,0)},{lead:12,type:'call',note:'Check budget and timeline',due:at(3,10,30)},
+ {lead:17,type:'visit',note:'Site visit at Chapal Courtyard 3',due:at(3,12,0)},{lead:22,type:'meeting',note:'Office meeting with the family',due:at(4,15,0)},
+ {lead:8,type:'call',note:'First call',due:at(0,9,30),outcome:'No answer'},{lead:16,type:'whatsapp',note:'Send the project brochure',due:at(0,10,15),outcome:'Interested / Call back'},
+ {lead:4,type:'whatsapp',note:'Send the corner plot options',due:at(-2,12,0),outcome:'Interested / Call back'}
+];
+const ALL_MT=[
+ {lead:2,type:'visit',start:at(-4,11,0),dur:60,done:true},{lead:4,type:'visit',start:at(-3,16,0),dur:60,done:true},{lead:24,type:'visit',start:at(-2,14,0),dur:90,done:true},
+ {lead:15,type:'meeting',start:at(-1,12,0),dur:60,done:true},{lead:7,type:'meeting',start:at(0,11,0),dur:60,done:true},{lead:3,type:'visit',start:at(0,15,40),dur:60},
+ {lead:20,type:'visit',start:at(1,11,0),dur:60},{lead:17,type:'visit',start:at(3,12,0),dur:60},{lead:22,type:'meeting',start:at(4,15,0),dur:60}
+];
+let fus=ALL_FU.filter(f=>f.lead===lead.id),mts=ALL_MT.filter(m=>m.lead===lead.id).map(m=>({...m,place:m.type==='visit'?'site':'office'}));
+let notes=lead.id===4?[{at:at(-3,17,10),by:'Usman',text:'Wants a corner plot. Her husband decides on the payment plan, so include him on the next call.'}]:[];
+
+// Stage history: a date for each stage reached, walking back from today.
+const reached=STAGES.map((_,i)=>i<=lead.stage?at(-3*(lead.stage-i)-1-(i?0:2),10+i,0):null);
+function activityFor(){
+  const a=[{at:reached[0],icon:'plus',text:`Lead created from ${lead.source}`,sub:`Assigned to ${lead.agent}`}];
+  for(let i=1;i<=lead.stage;i++)a.push({at:reached[i],icon:'stage',text:`Moved to ${STAGES[i]}`,sub:''});
+  fus.filter(f=>f.outcome).forEach(f=>a.push({at:new Date(+f.due+5*60000),icon:f.type,text:`${TYPE[f.type]} done: ${f.outcome}`,sub:f.note}));
+  mts.filter(m=>m.done).forEach(m=>a.push({at:new Date(+m.start+m.dur*60000),icon:m.type,text:m.type==='visit'?`Site visit done at ${lead.project}, now hot`:'Office meeting done',sub:m.type==='visit'?`${lead.project} site office`:'Pruvia office, Scheme 33'}));
+  return a.concat(extra).sort((x,y)=>y.at-x.at);
+}
+let extra=[];
+
+const $=id=>document.getElementById(id);
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+// A confirmed site visit makes the lead hot.
+const tempOf=l=>l.visited?'hot':l.temp;
+const intl=p=>{const n=p.replace(/\D/g,'');return n?'92'+n.replace(/^0/,''):''};
+const lakh=n=>n>=100?`${+(n/100).toFixed(2)} crore`:`${n} lakh`;
+console.assert(lakh(80)==='80 lakh'&&lakh(120)==='1.2 crore'&&lakh(250)==='2.5 crore','lakh');
+const TYPE={call:'Call',whatsapp:'WhatsApp',visit:'Site visit',meeting:'Office meeting'};
+const ICON={
+ call:'<path d="M5.5 2.5h-2a1 1 0 0 0-1 1.1A12 12 0 0 0 12.4 13.5a1 1 0 0 0 1.1-1v-2l-3-1-1.3 1.3a8 8 0 0 1-3-3L7.5 6.5l-1-3z"/>',
+ whatsapp:'<path d="M2.5 13.5l1-3a5.5 5.5 0 1 1 2 2z"/>',
+ visit:'<path d="M2.5 13.5h11M4 13.5V7l4-3.5L12 7v6.5M6.5 13.5v-3h3v3"/>',
+ meeting:'<circle cx="5.5" cy="5.5" r="2"/><circle cx="11" cy="6" r="1.6"/><path d="M1.8 13c.4-2.2 1.9-3.5 3.7-3.5s3.3 1.3 3.7 3.5M9.6 9.7c1.9-.4 3.9.6 4.6 3.3"/>',
+ stage:'<path d="M2 12h12M4 12V9M8 12V7M12 12V5"/>',plus:'<path d="M8 3v10M3 8h10"/>',note:'<path d="M3 2.5h7l3 3v8H3z"/><path d="M5.5 8h5M5.5 10.5h3"/>',temp:'<path d="M3 2v12"/><path d="M3.5 2.5l9 3.5-9 3.5z"/>',
+ cal:'<rect x="2.5" y="3.5" width="11" height="10" rx="1"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/>',edit:'<path d="M3 13l1-3.5L11 2.5l2.5 2.5L6.5 12z"/>'
+};
+const icon=t=>`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[t]}</svg>`;
+const flag=(c,s=18)=>`<svg class="${c}" width="${s*14/18}" height="${s}" viewBox="0 0 14 18" aria-hidden="true"><path d="M1.5 1v16" stroke="currentColor" stroke-width="2"/><path d="M2 2l11 4-11 4z" fill="currentColor"/></svg>`;
+const clock='<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="7" r="5.8"/><path d="M7 3.8V7l2.2 1.5"/></svg>';
+const PIN='<svg class="pin" id="pin" width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M1 1h12L7 11z" fill="var(--pin)" stroke="var(--ink)" stroke-linejoin="round"/></svg>';
+const time=x=>x.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase();
+const day=x=>x.toDateString()===NOW.toDateString()?'Today':x.toDateString()===at(-1,0,0).toDateString()?'Yesterday':x.toDateString()===at(1,0,0).toDateString()?'Tomorrow':x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const short=x=>x.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const wa=(urgent)=>`<a class="btn wa${urgent?' primary':''}" target="_blank" rel="noopener" href="https://wa.me/${intl(lead.phone)}?text=${encodeURIComponent(`Assalam o Alaikum ${lead.name}, this is Pruvia Properties about ${lead.project}.`)}" aria-label="WhatsApp ${esc(lead.name)}">WhatsApp</a>`;
+const call=`<a class="btn" href="tel:+${intl(lead.phone)}" aria-label="Call ${esc(lead.name)}">Call</a>`;
+
+function tween(el,to){const from=+el.textContent||0;if(reduce()||from===to||!el.dataset.ready){el.textContent=to;el.dataset.ready=1;return}
+  const t0=performance.now();(function s(t){const p=Math.max(0,Math.min((t-t0)/320,1));el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(s)})(t0)}
+
+function renderHead(){
+  const t=tempOf(lead);
+  document.title=`Pruvia CRM — ${lead.name}`;
+  $('name').textContent=lead.name;
+  $('tempMark').innerHTML=`<span class="temp ${t}">${flag(t)}${cap(t)}</span>`;
+  $('meta').innerHTML=`<span class="tag">${esc(lead.project)}</span><span>${lead.qualified?'Qualified':'Non-qualified'}</span>${lead.visited?'<span>Visit done</span>':''}<span>via ${esc(lead.source)}</span><span>Agent ${esc(lead.agent)}</span><span class="metaPhone">${esc(lead.phone)}</span>`;
+  const open=fus.filter(f=>!f.outcome).sort((a,b)=>a.due-b.due),nx=open[0];
+  $('due').innerHTML=nx?(nx.due<NOW?`${clock}<span>${(m=>m<60?m+' min':Math.floor(m/60)+' h')(Math.round((NOW-nx.due)/60000))} overdue: ${esc(nx.note)}</span>`
+    :`<span style="font-weight:500">Next: ${TYPE[nx.type].toLowerCase()} ${day(nx.due).toLowerCase()}, ${time(nx.due)}</span>`)+`<button type="button" class="linkish" data-go="fu">Follow-ups</button>`:'';
+  $('phone').textContent=lead.phone;
+  const overdue=fus.some(f=>!f.outcome&&f.due<NOW);
+  $('contactBtns').innerHTML=call+wa(overdue);
+  $('editBtn').href=`lead-form.html?id=${lead.id}`;
+  $('req').innerHTML=`<dt>Looking for</dt><dd>${req.type}</dd><dt>Size</dt><dd>${req.size}</dd><dt>Purpose</dt><dd>${req.purpose}</dd><dt>Budget</dt><dd>${lakh(req.budget[0])} – ${lakh(req.budget[1])}</dd>`;
+  const acts=[
+    ['primary','fu','cal','Schedule follow-up'],['','mt','visit','Book meeting'],
+    ...(lead.visited||lead.stage>=5?[]:[['','visit','visit','Mark visit done']]),
+    ['','edit','edit','Edit lead']];
+  const html=acts.map(([c,k,i,l])=>k==='edit'?`<a class="btn" href="lead-form.html?id=${lead.id}">${icon(i)}${l}</a>`:`<button type="button" class="${c}" data-act="${k}">${icon(i)}${l}</button>`).join('');
+  $('actions').innerHTML=html;$('sheetActions').innerHTML=html;
+  const seg=['hot','warm','cold'].map(x=>`<button type="button" data-temp="${x}" aria-pressed="${t===x}"${lead.visited?' disabled':''}>${flag(x,14)}${cap(x)}${lead.visited&&t===x?'<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><rect x=\"2\" y=\"5.5\" width=\"8\" height=\"5.5\" rx=\"1\"/><path d=\"M4 5.5V4a2 2 0 0 1 4 0v1.5\"/></svg>':''}</button>`).join('');
+  $('tempSeg').innerHTML=seg;$('sheetTemp').innerHTML=seg;$('tempHint').hidden=!lead.visited;
+  $('sticky').innerHTML=`${call}${wa(overdue)}<button type="button" id="more" aria-haspopup="dialog">Actions</button>`;
+}
+
+// Stage bar
+const rail=$('rail');
+rail.innerHTML=STAGES.map((s,i)=>`<button type="button" class="tick" data-i="${i}"><i></i><b>${s}</b><small></small></button>`).join('')+PIN;
+const ticks=[...rail.querySelectorAll('.tick')];
+function placePin(animate){const b=ticks[lead.stage],pin=$('pin');if(!animate)pin.style.transition='none';
+  pin.style.setProperty('--x',b.offsetLeft+b.offsetWidth/2+'px');pin.style.setProperty('--y',b.offsetTop+'px');if(!animate){pin.getBoundingClientRect();pin.style.transition=''}}
+function paintRail(){
+  ticks.forEach((b,i)=>{b.classList.toggle('done',i<lead.stage);b.classList.toggle('ahead',i>lead.stage);
+    i===lead.stage?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current');
+    b.querySelector('small').textContent=reached[i]?(i===lead.stage?`since ${short(reached[i])}`:short(reached[i])):'—';
+    b.setAttribute('aria-label',`${STAGES[i]}${i===lead.stage?', current stage':i<lead.stage?`, reached ${short(reached[i])}`:''}. ${i===lead.stage?'':'Move lead here'}`)});
+  $('stageHint').textContent=lead.stage<5?'Tap a stage to move the lead':'Closed';
+}
+function setStage(i){
+  if(i===lead.stage)return;
+  const prev={stage:lead.stage,reached:[...reached]};
+  if(i>lead.stage)for(let k=lead.stage+1;k<=i;k++)reached[k]=reached[k]||new Date(NOW);else for(let k=i+1;k<6;k++)reached[k]=null;
+  lead.stage=i;extra.push({at:new Date(NOW),icon:'stage',text:`Moved to ${STAGES[i]}`,sub:'Just now'});
+  paintRail();placePin(true);renderHead();renderTab();
+  toast(`${lead.name} moved to ${STAGES[i]}`,()=>{lead.stage=prev.stage;prev.reached.forEach((r,k)=>reached[k]=r);extra.pop();paintRail();placePin(true);renderHead();renderTab()});
+}
+rail.addEventListener('click',e=>{const b=e.target.closest('.tick');if(b)setStage(+b.dataset.i)});
+rail.addEventListener('keydown',e=>{const i=ticks.indexOf(document.activeElement),to={ArrowRight:i+1,ArrowLeft:i-1}[e.key];if(i<0||to==null||to<0||to>5)return;e.preventDefault();ticks[to].focus()});
+
+// Tabs
+const TABS=[['activity','Activity'],['fu','Follow-ups'],['mt','Meetings'],['notes','Notes']];
+let tab='activity';
+$('tabs').insertAdjacentHTML('afterbegin',TABS.map(([k,l])=>`<button type="button" role="tab" id="t-${k}" data-tab="${k}" aria-controls="panel">${l} <b id="c-${k}"></b></button>`).join(''));
+const tabBtns=[...$('tabs').querySelectorAll('[role=tab]')];
+function placeInd(animate){const b=$('t-'+tab),ind=$('ind');if(!animate)ind.style.transition='none';
+  ind.style.setProperty('--x',b.offsetLeft+'px');ind.style.setProperty('--s',b.offsetWidth/100);if(!animate){ind.getBoundingClientRect();ind.style.transition=''}}
+function counts(){tween($('c-activity'),activityFor().length);tween($('c-fu'),fus.length);tween($('c-mt'),mts.length);tween($('c-notes'),notes.length)}
+function renderTab(enter){
+  tabBtns.forEach(b=>{const on=b.dataset.tab===tab;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+  $('panel').setAttribute('aria-labelledby','t-'+tab);
+  const e=(i)=>enter?` class="enter" style="animation-delay:${Math.min(i,6)*40}ms"`:'';
+  let html='';
+  if(tab==='activity'){
+    html=`<ul class="timeline">${activityFor().map((a,i)=>`<li${e(i)}><div class="when"><b>${day(a.at)}</b>${time(a.at)}</div><div class="what">${icon(a.icon)}<span>${esc(a.text)}${a.sub?`<small>${esc(a.sub)}</small>`:''}</span></div></li>`).join('')}</ul>`;
+  }else if(tab==='fu'){
+    const open=fus.filter(f=>!f.outcome).sort((a,b)=>a.due-b.due),done=fus.filter(f=>f.outcome).sort((a,b)=>b.due-a.due);
+    html=open.length||done.length?`<ul class="rows">${open.concat(done).map((f,i)=>{const late=!f.outcome&&f.due<NOW,m=Math.round((NOW-f.due)/60000);
+      return `<li${e(i)}><div class="when">${late?`<span class="late">${clock}${m<60?m+' min':Math.floor(m/60)+' h'} overdue</span>`:`${day(f.due)}, ${time(f.due)}`}<small>${f.outcome?'Done':late?'was '+time(f.due):'Booked'}</small></div>
+        <div class="what">${icon(f.type)}<span>${f.outcome?esc(f.outcome):TYPE[f.type]}<small>${f.outcome?TYPE[f.type]+': ':''}${esc(f.note)}</small></span></div>
+        <div>${f.outcome?'':`<a class="btn" href="followups.html">Open</a>`}</div></li>`}).join('')}</ul>`
+      :'<p class="empty">No follow-ups yet. Schedule one so this lead isn’t forgotten.</p>';
+  }else if(tab==='mt'){
+    html=mts.length?`<ul class="rows">${[...mts].sort((a,b)=>b.start-a.start).map((m,i)=>`<li${e(i)}><div class="when">${day(m.start)}, ${time(m.start)}<small>${m.done?'Done':'Booked'} · ${m.dur} min</small></div>
+      <div class="what">${icon(m.type)}<span>${TYPE[m.type]}<small>${m.place==='office'?'Pruvia office, Scheme 33':`${esc(lead.project)} site office`}</small></span></div>
+      <div><a class="btn" href="meetings.html">Calendar</a></div></li>`).join('')}</ul>`:'<p class="empty">No meetings yet. Book a site visit when the lead is ready.</p>';
+  }else{
+    html=`<div class="notes"><form id="noteForm"><label for="noteText" style="font-weight:500">Add a note</label><textarea id="noteText" maxlength="500" placeholder="What did you learn about this lead?"></textarea>
+      <div class="bar"><span class="hint" id="noteCount">0 / 500</span><button class="primary" id="noteSave">Save note</button></div></form>
+      ${notes.length?[...notes].sort((a,b)=>b.at-a.at).map((n,i)=>`<div class="note${enter?' enter':''}"><small>${day(n.at)}, ${time(n.at)} · ${esc(n.by)}</small><p>${esc(n.text)}</p></div>`).join(''):'<p class="empty">No notes yet.</p>'}</div>`;
+  }
+  $('panel').innerHTML=html;counts();
+}
+function selectTab(k,focus){if(k!==tab){tab=k;renderTab(true);placeInd(true)}if(focus)$('t-'+k).focus()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)selectTab(b.dataset.tab)});
+$('tabs').addEventListener('keydown',e=>{const i=tabBtns.findIndex(b=>b.dataset.tab===tab),n=tabBtns.length,to={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:n-1}[e.key];
+  if(to==null)return;e.preventDefault();selectTab(tabBtns[(to+n)%n].dataset.tab,true)});
+$('panel').addEventListener('input',e=>{if(e.target.id==='noteText')$('noteCount').textContent=`${e.target.value.length} / 500`});
+$('panel').addEventListener('submit',e=>{e.preventDefault();const t=$('noteText').value.trim();if(!t){$('noteText').focus();return}
+  notes.push({at:new Date(NOW),by:'You',text:t});renderTab(true);$('noteText').focus();toast('Note saved')});
+
+// Toast
+let undoFn=null,timer;
+function toast(text,undo){$('toastText').textContent=text;undoFn=undo||null;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>{$('toast').hidden=true;undoFn=null},6000)}
+$('undo').addEventListener('click',()=>{const u=undoFn;$('toast').hidden=true;undoFn=null;u&&u()});
+
+// Actions
+function act(k){
+  if(k==='fu'){$('fuForm').reset();$('fuDlg').returnValue='';$('fuDlg').showModal()}
+  if(k==='mt'){$('mtForm').reset();$('mtDlg').returnValue='';syncPlace();$('mtDlg').showModal()}
+  if(k==='visit'){const prev={v:lead.visited,s:lead.stage};lead.visited=true;if(lead.stage<3)lead.stage=3;reached[3]=reached[3]||new Date(NOW);
+    mts.push({type:'visit',place:'site',start:new Date(+NOW-60*60000),dur:60,done:true});
+    renderHead();paintRail();placePin(true);renderTab();
+    toast(`${lead.name}: visit done, now hot`,()=>{lead.visited=prev.v;lead.stage=prev.s;mts.pop();renderHead();paintRail();placePin(true);renderTab()})}
+}
+function setTemp(x){if(lead.visited||x===lead.temp)return;const was=lead.temp;lead.temp=x;
+  extra.push({at:new Date(NOW),icon:'temp',text:`Temperature set to ${cap(x)}`,sub:'Just now'});renderHead();renderTab();
+  toast(`${lead.name} is now ${cap(x)}`,()=>{lead.temp=was;extra.pop();renderHead();renderTab()})}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]');if(a){if($('sheet').open)$('sheet').close();act(a.dataset.act);return}
+  const t=e.target.closest('[data-temp]');if(t){setTemp(t.dataset.temp);return}
+  const g=e.target.closest('[data-go]');if(g){selectTab(g.dataset.go);$('t-'+g.dataset.go).scrollIntoView({block:'nearest',behavior:reduce()?'auto':'smooth'});$('t-'+g.dataset.go).focus({preventScroll:true});return}
+  if(e.target.closest('#more'))$('sheet').showModal();
+});
+$('sheetClose').addEventListener('click',()=>$('sheet').close());
+$('fuDlg').addEventListener('close',()=>{if($('fuDlg').returnValue!=='save')return;const d=new FormData($('fuForm')),due=new Date(`${d.get('date')}T${d.get('time')}`);if(isNaN(due))return;
+  const f={lead:lead.id,type:d.get('type'),note:d.get('note').trim()||TYPE[d.get('type')],due};fus.push(f);tab='fu';renderTab(true);placeInd(true);
+  toast(`${TYPE[f.type]} booked for ${day(due)}, ${time(due)}`,()=>{fus=fus.filter(x=>x!==f);renderTab()})});
+function syncPlace(){const f=$('mtForm');if(f.type.value==='visit')f.place.value='site';f.place.disabled=f.type.value==='visit'}
+$('mtType').addEventListener('change',syncPlace);
+$('mtDlg').addEventListener('close',()=>{if($('mtDlg').returnValue!=='save')return;const f=$('mtForm'),start=new Date(`${f.date.value}T${f.time.value}`);if(isNaN(start))return;
+  const m={type:f.type.value,place:f.type.value==='visit'?'site':f.place.value,start,dur:+f.dur.value};mts.push(m);tab='mt';renderTab(true);placeInd(true);
+  toast(`${TYPE[m.type]} booked for ${day(start)}, ${time(start)}`,()=>{mts=mts.filter(x=>x!==m);renderTab()})});
+
+renderHead();paintRail();renderTab();
+requestAnimationFrame(()=>{placePin(false);placeInd(false)});
+new ResizeObserver(()=>placePin(false)).observe(rail);
+new ResizeObserver(()=>placeInd(false)).observe($('tabs'));
+
+const root=document.documentElement;
+function setTheme(t){root.dataset.theme=t;$('theme').textContent=t==='dark'?'Light':'Dark';$('theme').setAttribute('aria-label',`Switch to ${t==='dark'?'light':'dark'} theme`)}
+let saved=params.get('theme');try{saved=saved||localStorage.getItem('theme')}catch{}
+setTheme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('theme').addEventListener('click',()=>{const t=root.dataset.theme==='dark'?'light':'dark',go=()=>setTheme(t);
+  document.startViewTransition&&!reduce()?document.startViewTransition(go):go();try{localStorage.setItem('theme',t)}catch{}});
+</script>
+</body>
+</html>

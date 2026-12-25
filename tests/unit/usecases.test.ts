@@ -1,0 +1,135 @@
+import { describe, expect, it } from "vitest";
+import { leadInput } from "@/contracts";
+import { createAgencyWithOwner, signIn, undoChange } from "@/server/application/auth";
+import { bulkMoveStage, checkPhone, createLead, markVisitDone, moveLeadStage, setTemperature, updateLead } from "@/server/application/leads";
+import { bookMeeting, cancelMeeting, completeFollowUp, markMeetingDone, scheduleFollowUp } from "@/server/application/schedule";
+import { DEMO_PASSWORD, DEMO_USERS } from "@/server/infrastructure/seed";
+import { dashboardSummary, followUpBoard, leadDetail, leadRows } from "@/server/queries";
+import { NOW, kamran, owner, setup } from "./helpers";
+
+const newLead = (over: Record<string, unknown> = {}) =>
+  leadInput.parse({ name: "Test Lead", phone: "0300 1112223", projectId: "proj-cc3", ...over });
+
+describe("visibility", () => {
+  it("agents see only their own leads; owners see all", () => {
+    const d = setup();
+    expect(leadRows(d, owner)).toHaveLength(24);
+    const mine = leadRows(d, kamran);
+    expect(mine.length).toBeGreaterThan(0);
+    expect(mine.every((l) => l.assignedTo === "user-kamran")).toBe(true);
+    expect(leadDetail(d, kamran, "lead-4")).toBeNull(); // Sana Tariq is Usman's
+  });
+});
+
+describe("leads", () => {
+  it("creates a lead with defaults and refuses a duplicate number", () => {
+    const d = setup();
+    const r = createLead(d, kamran, newLead());
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.value).toMatchObject({ stage: "new", temperature: "warm", qualified: false, assignedTo: "user-kamran", phone: "923001112223" });
+    const dupe = createLead(d, kamran, newLead({ name: "Again" }));
+    expect(dupe.ok).toBe(false);
+    if (!dupe.ok) expect(dupe.error.code).toBe("conflict");
+    expect(checkPhone(d, kamran, "0345 555 0163")).toMatchObject({ ok: true, value: { visible: false } });
+  });
+
+  it("moves stages, stamps dates, and undo restores everything", () => {
+    const d = setup();
+    const before = d.db.get("leads", "lead-1")!;
+    const acts = d.db.list("activities").length;
+    const r = moveLeadStage(d, owner, "lead-1", "negotiation");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const after = d.db.get("leads", "lead-1")!;
+    expect(after.stage).toBe("negotiation");
+    expect(after.stageReachedAt.visit_scheduled).toEqual(NOW);
+    expect(undoChange(d, owner, r.value.undoId).ok).toBe(true);
+    expect(d.db.get("leads", "lead-1")).toEqual(before);
+    expect(d.db.list("activities").length).toBe(acts);
+    expect(undoChange(d, owner, r.value.undoId).ok).toBe(false);
+  });
+
+  it("bulk moves only visible leads", () => {
+    const d = setup();
+    expect(bulkMoveStage(d, kamran, ["lead-1", "lead-4"], "closed").ok).toBe(false);
+    const r = bulkMoveStage(d, owner, ["lead-1", "lead-4"], "negotiation");
+    expect(r.ok && r.value.value.moved).toBe(1); // lead-4 is already in negotiation
+  });
+
+  it("a visit makes the lead hot and locks temperature", () => {
+    const d = setup();
+    const r = markVisitDone(d, owner, "lead-3"); // Hina Raza, visit booked today
+    expect(r.ok).toBe(true);
+    const detail = leadDetail(d, owner, "lead-3")!;
+    expect(detail.lead.temperature).toBe("hot");
+    expect(detail.meetings.find((m) => m.type === "visit")?.doneAt).toEqual(NOW);
+    expect(setTemperature(d, owner, "lead-3", "cold")).toMatchObject({ ok: false, error: { code: "conflict" } });
+  });
+
+  it("update keeps an agent's ownership and validates budget", () => {
+    const d = setup();
+    const bad = leadInput.safeParse({ name: "A", phone: "0300 1112223", projectId: "proj-cc3", budgetMinLakh: "120", budgetMaxLakh: "80" });
+    expect(bad.success).toBe(false);
+    const r = updateLead(d, kamran, "lead-1", newLead({ name: "Ayesha K", phone: "0300 555 0142", assignedTo: "user-zainab" }));
+    expect(r.ok && r.value.value.assignedTo).toBe("user-kamran");
+  });
+});
+
+describe("follow-ups and meetings", () => {
+  it("buckets follow-ups and lists visited leads with nothing booked", () => {
+    const d = setup();
+    const b = followUpBoard(d, owner);
+    expect(b.overdue.map((f) => f.lead.name)).toEqual(["Sana Tariq", "Bilal Ahmed", "Ayesha Khan"]);
+    expect(b.visitedNothingBooked.map((l) => l.name)).toEqual(["Yasir Khan"]);
+  });
+
+  it("completing with Visit booked creates the follow-up and the calendar visit", () => {
+    const d = setup();
+    const ayesha = followUpBoard(d, owner).overdue.find((f) => f.lead.id === "lead-1")!;
+    const no = completeFollowUp(d, owner, ayesha.id, { outcome: "visit_booked" } as never);
+    expect(no.ok).toBe(true); // contract refuses this; the use case accepts a missing next for other outcomes
+    const d2 = setup();
+    const f = followUpBoard(d2, owner).overdue.find((x) => x.lead.id === "lead-1")!;
+    const when = new Date(+NOW + 2 * 864e5);
+    const r = completeFollowUp(d2, owner, f.id, { outcome: "visit_booked", note: undefined, next: { type: "call", dueAt: when } });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.value.next?.type).toBe("visit");
+    expect(d2.db.list("meetings").some((m) => m.leadId === "lead-1" && +m.startsAt === +when && m.followUpId === r.value.value.next?.id)).toBe(true);
+  });
+
+  it("schedules a visit as a follow-up plus a meeting; cancel removes both from view; done makes hot", () => {
+    const d = setup();
+    const s = scheduleFollowUp(d, kamran, { leadId: "lead-1", type: "visit", dueAt: new Date(+NOW + 864e5), note: undefined });
+    expect(s.ok).toBe(true);
+    if (!s.ok) return;
+    const meetingId = s.value.value.meetingId!;
+    expect(cancelMeeting(d, kamran, meetingId).ok).toBe(true);
+    expect(d.db.get("followUps", s.value.value.id)).toBeUndefined();
+    const b = bookMeeting(d, kamran, { leadId: "lead-1", type: "visit", place: "site", startsAt: new Date(+NOW + 864e5), durationMin: 60 });
+    expect(b.ok && b.value.value.meeting.place).toBe("site");
+    if (!b.ok) return;
+    expect(markMeetingDone(d, kamran, b.value.value.meeting.id).ok).toBe(true);
+    expect(leadDetail(d, kamran, "lead-1")!.lead.temperature).toBe("hot");
+  });
+
+  it("dashboard figures come from the same data", () => {
+    const d = setup();
+    const s = dashboardSummary(d, owner);
+    expect(s.overdue).toBe(3);
+    expect(s.stages).toMatchObject({ new: 5, contacted: 5, interested: 5, visit_scheduled: 4, negotiation: 3, closed: 2 });
+    expect(s.hot).toBe(8);
+  });
+});
+
+describe("auth", () => {
+  it("signs in seeded users and creates an agency with its owner", () => {
+    const d = setup();
+    expect(signIn(d, DEMO_USERS.owner, DEMO_PASSWORD).ok).toBe(true);
+    expect(signIn(d, DEMO_USERS.owner, "wrong").ok).toBe(false);
+    const r = createAgencyWithOwner(d, { agency: "New Agency", phone: "0301 2223334", email: "boss@new.pk", password: "longenough" }, NOW);
+    expect(r.ok && r.value.user.role).toBe("owner");
+    expect(createAgencyWithOwner(d, { agency: "X", phone: "0301 2223334", email: "boss@new.pk", password: "longenough" }, NOW).ok).toBe(false);
+  });
+});

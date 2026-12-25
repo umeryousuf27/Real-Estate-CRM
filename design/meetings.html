@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruvia CRM — Meetings</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Oswald:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light;--ground:#D9D2C4;--surface:#F2EEE4;--ink:#1C1A16;--muted:#554E42;--line:#C9C1B0;--action:#0A6BAA;--onaction:#fff;--hot:#B81F6A;--warm:#AD430B;--cold:#2F5A86;--pin:#A8C020;--control:#746B58;--ease:cubic-bezier(.16,1,.3,1);--hr:64px}
+:root[data-theme=dark]{color-scheme:dark;--ground:#14120F;--surface:#1F1C17;--ink:#F2EEE4;--muted:#A59B8B;--line:#38332A;--action:#0C93E7;--onaction:#06121C;--hot:#FF62AE;--warm:#FF8A45;--cold:#7FB4E4;--pin:#C7E63B;--control:#7A7262}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ground);color:var(--ink);font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+::selection{background:var(--pin);color:#14120F}
+:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:1px solid var(--control);background:none;border-radius:8px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:500;white-space:nowrap;transition:border-color .15s,background-color .15s,color .15s,transform .1s}
+button:hover,.btn:hover{border-color:var(--ink)}
+button:active,.btn:active{transform:scale(.97)}
+button[hidden],[hidden]{display:none}
+.primary{background:var(--action);border-color:var(--action);color:var(--onaction);font-weight:600}
+.wa{border-color:var(--action);color:var(--action);font-weight:600}
+.wa:hover{border-color:var(--ink)}
+.quiet{border-color:transparent}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+header .wrap{display:flex;align-items:center;gap:32px;min-height:72px}
+.brand{display:flex;align-items:center;gap:8px;font:600 22px 'Oswald',sans-serif;letter-spacing:.02em}
+.brand svg{color:var(--pin)}
+nav{display:flex;gap:4px;margin-right:auto}
+nav a,nav span{padding:10px 12px;color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--ink)}
+nav span[aria-disabled]{opacity:.5;cursor:not-allowed}
+nav [aria-current]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px var(--action)}
+.tools{display:flex;gap:8px}
+main{display:flex;flex-direction:column;gap:16px;padding-bottom:48px}
+h1{font:600 28px/1.15 'Oswald',sans-serif}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.weeknav{display:flex;align-items:center;gap:8px}
+.weeknav .icon{width:44px;padding:0}
+.range{font-weight:600;min-width:180px;margin-left:8px}
+.seg{display:inline-flex;border:1px solid var(--control);border-radius:8px;padding:3px;gap:2px}
+.seg button{border:0;min-height:36px;padding:0 12px;border-radius:5px;color:var(--muted)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600}
+.panel{background:var(--surface);border-radius:12px;padding:20px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--muted);font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.temp{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:13px}
+.hot{color:var(--hot)}.warm{color:var(--warm)}.cold{color:var(--cold)}
+.tag{border:1px solid var(--line);border-radius:5px;padding:0 6px;color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;color:var(--muted);font-size:13px;margin-top:2px}
+.name{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.name strong{font-weight:600}
+/* Week: the hours run down a ruled tape on the left, days across */
+.week{display:grid;grid-template-columns:64px repeat(7,minmax(0,1fr));overflow:hidden;padding-bottom:10px}
+.dayhead{justify-content:flex-start;align-items:baseline;gap:6px;min-height:0;padding:4px 6px 10px;border:0;border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;color:var(--muted);font-weight:400}
+.dayhead:hover{background:var(--ground);border-color:var(--line)}
+.dayhead:active{transform:none}
+.dayhead svg{align-self:center}
+.dayhead b{font:600 22px/1 'Oswald',sans-serif;color:var(--ink)}
+.dayhead.today{color:var(--ink);font-weight:600}
+.axis{position:relative;height:calc(var(--hr)*12);border-right:2px solid var(--ink);background:repeating-linear-gradient(var(--ink) 0 1px,transparent 1px calc(var(--hr)/2)) right/6px 100% no-repeat,repeating-linear-gradient(var(--ink) 0 2px,transparent 2px var(--hr)) right/12px 100% no-repeat}
+.axis span{position:absolute;right:16px;font-size:12px;color:var(--muted);transform:translateY(-50%);white-space:nowrap}
+.col{position:relative;height:calc(var(--hr)*12);cursor:cell;border-left:1px solid var(--line);background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px var(--hr))}
+.col:first-of-type{border-left:0}
+.col.past{background-color:color-mix(in srgb,var(--ground) 45%,transparent)}
+:root[data-theme=dark] .col.past{background-color:color-mix(in srgb,var(--line) 45%,transparent)}
+.mtg{position:absolute;left:4px;width:calc(100% - 8px);display:block;min-height:0;padding:4px 8px;text-align:left;background:var(--surface);border:1px solid var(--control);border-radius:8px;overflow:hidden;font-weight:400;white-space:normal}
+.mtg:hover{border-color:var(--ink)}
+.mtg:active{transform:scale(.98)}
+.mtg.done{border-style:dashed;color:var(--muted)}
+.mtg .t{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.mtg .t .temp{font-size:12px}
+.mtg .n{display:flex;align-items:center;gap:4px;font-weight:600;font-size:13px;line-height:1.25}
+.mtg .n svg{flex:none}
+.mtg .p{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtg .one{display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden;font-size:12px}
+.mtg .one strong{min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.mtg .one svg,.mtg .one span{flex:none}
+.now{position:absolute;left:0;right:0;height:2px;background:var(--ink);pointer-events:none;z-index:1}
+.now svg{position:absolute;left:-7px;top:-11px}
+/* Day: a strip of the week, the lime pin over the day being listed */
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative;gap:4px}
+.strip button{flex-direction:column;gap:0;border:0;border-radius:6px;padding:14px 0 8px;min-width:0}
+.strip button:hover{background:var(--ground)}
+.strip button:active{transform:none}
+.strip small{font-size:12px;color:var(--muted)}
+.strip b{font:600 26px/1.1 'Oswald',sans-serif}
+.strip i{font-style:normal;font-size:12px;color:var(--muted)}
+.strip [aria-pressed=true]{background:var(--ground)}
+.strip [aria-pressed=true] small,.strip [aria-pressed=true] i{color:var(--ink);font-weight:600}
+.strip .pin{position:absolute;top:1px;left:0;pointer-events:none;transform:translate(calc(var(--x,0px) - 50%),0);transition:transform .42s var(--ease)}
+ul{list-style:none}
+.agenda{--tw:120px;position:relative}
+.agenda::before{content:'';position:absolute;left:calc(var(--tw) - 2px);top:0;bottom:0;width:2px;background:var(--ink)}
+.agenda li{display:grid;grid-template-columns:var(--tw) minmax(0,1.2fr) minmax(0,1fr) 296px;gap:6px 16px;align-items:center;padding:14px 8px 14px 0;background:linear-gradient(var(--line),var(--line)) calc(var(--tw) + 16px) 0/calc(100% - var(--tw) - 16px) 1px no-repeat}
+.agenda li:first-child,.agenda li.nowrow+li{background:none}
+.agenda .when{position:relative;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding-right:16px;font-weight:600}
+.agenda .when::after{content:'';position:absolute;right:-2px;top:50%;width:12px;height:2px;background:var(--ink)}
+.agenda .when small{font-weight:400;color:var(--muted);font-size:12px}
+.agenda .what{display:flex;gap:8px;align-items:flex-start}
+.agenda .what svg{flex:none;margin-top:2px;color:var(--muted)}
+.agenda .what small{display:block;color:var(--muted);font-size:13px}
+.agenda .acts{display:grid;grid-template-columns:72px 112px 96px;gap:8px;justify-content:end}
+.agenda li.nowrow{display:flex;align-items:center;gap:0;padding:0;min-height:28px;background:none}
+.agenda .nowrow .when{flex:0 0 var(--tw);flex-direction:row;align-items:center;justify-content:flex-end;gap:0;padding-right:0;font-size:12px;white-space:nowrap}
+.nowrow .when::after{display:none}
+.nowrow .when svg{position:relative;left:6px;margin-left:6px;z-index:1}
+.nowrow i{flex:1;height:2px;background:var(--ink)}
+.agenda li.isdone .when{color:var(--muted)}
+.agenda li.empty{display:block;padding:32px 8px 32px calc(var(--tw) + 16px);color:var(--muted);background:none}
+.status{font-size:13px;color:var(--muted)}
+.status.ok{color:var(--ink);font-weight:600}
+.enter{animation:enter .26s var(--ease) backwards}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}}
+/* Paging moves only what changes: the hour tape and gridlines stay put. */
+.slide-next :is(.dayhead,.mtg,.now){animation:slideN .28s var(--ease)}
+.slide-prev :is(.dayhead,.mtg,.now){animation:slideP .28s var(--ease)}
+@keyframes slideN{from{opacity:0;transform:translateX(24px)}}
+@keyframes slideP{from{opacity:0;transform:translateX(-24px)}}
+.toast{position:fixed;left:50%;bottom:24px;z-index:3;display:flex;align-items:center;gap:16px;padding:6px 6px 6px 16px;border-radius:12px;background:var(--ink);color:var(--surface);transform:translateX(-50%);transition:opacity .15s,transform .15s;max-width:calc(100% - 28px)}
+.toast[hidden]{display:flex;opacity:0;transform:translate(-50%,8px);visibility:hidden;pointer-events:none;transition:opacity .15s,transform .15s,visibility 0s .15s}
+.toast button{border-color:transparent;color:var(--surface);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.toast button:hover{border-color:var(--surface)}
+dialog{margin:auto;width:min(480px,calc(100% - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;max-height:calc(100% - 32px)}
+dialog[open]{animation:enter .22s var(--ease)}
+dialog::backdrop{background:rgba(10,9,7,.6)}
+dialog form{display:flex;flex-direction:column;gap:14px}
+dialog h2{font-size:15px;font-weight:600}
+dl{display:grid;grid-template-columns:96px 1fr;gap:8px 12px}
+dt{color:var(--muted)}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.three{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px}
+input,select{min-height:44px;background:var(--ground);border:1px solid var(--control);border-radius:8px;padding:0 12px;width:100%;caret-color:var(--action)}
+.actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.actions .grow{margin-right:auto}
+.clash{display:flex;gap:6px;align-items:center;font-weight:600}
+.note{color:var(--muted);font-size:12px}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+@media (max-width:900px){
+  .agenda{--tw:96px}
+  .agenda li{grid-template-columns:var(--tw) minmax(0,1fr);grid-template-areas:'when who' 'when what' 'when acts'}
+  .agenda .when{grid-area:when}.agenda .who{grid-area:who}.agenda .what{grid-area:what}.agenda .acts{grid-area:acts;display:flex;justify-content:flex-start;margin-top:6px}
+  .agenda .acts .slot{display:none}
+}
+@media (max-width:760px){
+  .wrap{padding:0 14px}
+  header .wrap{gap:8px;justify-content:space-between}
+  nav{position:fixed;inset:auto 0 0 0;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);gap:0;z-index:2;padding-bottom:env(safe-area-inset-bottom)}
+  nav a,nav span{font-size:11px;text-align:center;padding:16px 0}
+  nav [aria-current]{box-shadow:inset 0 2px var(--action)}
+  main{padding-bottom:90px}
+  .panel{padding:14px 12px}
+  .viewseg{display:none}
+  .range{min-width:0;margin-left:4px}
+  .strip{gap:0}
+  .strip b{font-size:22px}
+  .agenda{--tw:88px}
+  .agenda li{padding-right:0}
+  .agenda .when small{white-space:nowrap}
+  .agenda .when{padding-right:10px;font-size:13px}
+  .agenda .acts>*{flex:1;min-width:0;padding:0 8px}
+  .three{grid-template-columns:1fr 1fr}.three label:first-child{grid-column:1/-1}
+  .toast{bottom:calc(72px + env(safe-area-inset-bottom))}
+  #book .long{display:none}
+  .legend .hintfine,.nowrow .nt{display:none}
+}
+@media (pointer:coarse){.legend .hintfine{display:none}}
+@media (min-width:761px){.navmore{display:none}#book .short{display:none}}
+@media (prefers-reduced-motion:reduce){
+  .strip .pin{transition:none}
+  .enter,dialog[open],.slide-next :is(.dayhead,.mtg,.now),.slide-prev :is(.dayhead,.mtg,.now){animation:fade .12s backwards}
+  .enter{animation-delay:0s!important}
+  button:active,.btn:active,.mtg:active{transform:none}
+  .toast,.toast[hidden]{transform:translateX(-50%)}
+  @keyframes fade{from{opacity:0}}
+}
+.lname{color:inherit;text-decoration:none;text-underline-offset:3px}
+.lname:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg width="16" height="22" viewBox="0 0 16 22" aria-hidden="true"><path d="M2 1v20" stroke="var(--ink)" stroke-width="2"/><path d="M3 2l12 4-12 4z" fill="currentColor" stroke="var(--ink)" stroke-linejoin="round"/></svg>
+      PRUVIA
+    </div>
+    <nav aria-label="Main">
+      <a href="dashboard.html">Dashboard</a><a href="leads.html">Leads</a><a href="followups.html">Follow-ups</a><a href="meetings.html" aria-current="page">Meetings</a><span class="navmore" aria-disabled="true">More</span>
+    </nav>
+    <div class="tools">
+      <button id="theme" type="button">Dark</button>
+      <button id="book" type="button" class="primary"><span class="long">Book meeting</span><span class="short">Book</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Meetings</h1>
+  <div class="bar">
+    <div class="weeknav">
+      <button type="button" id="todayBtn">Today</button>
+      <button type="button" class="icon" id="prev" aria-label="Previous week"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button>
+      <button type="button" class="icon" id="next" aria-label="Next week"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+      <span class="range" id="range" aria-live="polite"></span>
+    </div>
+    <div class="seg viewseg" role="group" aria-label="View">
+      <button type="button" data-view="week" aria-pressed="false">Week</button>
+      <button type="button" data-view="day" aria-pressed="false">Day</button>
+    </div>
+  </div>
+
+  <section class="panel" id="weekView" aria-label="Week calendar">
+    <div class="week" id="week"></div>
+  </section>
+
+  <section class="panel" id="dayView" aria-label="Day agenda" hidden>
+    <div class="strip" id="strip" role="group" aria-label="Days of the week"></div>
+    <ul class="agenda" id="agenda"></ul>
+  </section>
+
+  <div class="legend" aria-label="Key">
+    <span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5h11M4 13.5V7l4-3.5L12 7v6.5M6.5 13.5v-3h3v3"/></svg>Site visit</span>
+    <span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="5.5" r="2"/><circle cx="11" cy="6" r="1.6"/><path d="M1.8 13c.4-2.2 1.9-3.5 3.7-3.5s3.3 1.3 3.7 3.5M9.6 9.7c1.9-.4 3.9.6 4.6 3.3"/></svg>Office meeting</span>
+    <span>Dashed border: done</span><span class="hintfine">Click an empty slot to book</span>
+  </div>
+  <p class="note">Sample data for design review. No real leads or phone numbers. The clock is fixed at Friday 25 December, 1:30 pm.</p>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><button type="button" id="undo">Undo</button></div>
+
+<dialog id="detail" aria-labelledby="dTitle">
+  <form method="dialog">
+    <h2 id="dTitle"></h2>
+    <div id="dWho"></div>
+    <dl id="dFacts"></dl>
+    <div class="actions" id="dActs"></div>
+  </form>
+</dialog>
+
+<dialog id="newDlg" aria-labelledby="nTitle">
+  <form method="dialog" id="newForm">
+    <h2 id="nTitle">Book meeting</h2>
+    <label class="f">Lead<select name="lead" id="nLead" required></select></label>
+    <div class="two">
+      <label class="f">Type<select name="type" id="nType"><option value="visit">Site visit</option><option value="meeting">Office meeting</option></select></label>
+      <label class="f">Place<select name="place" id="nPlace"><option value="site">Project site</option><option value="office">Pruvia office</option></select></label>
+    </div>
+    <label class="f">Project<select name="project" id="nProject"></select></label>
+    <div class="three">
+      <label class="f">Date<input type="date" name="date" id="nDate" required></label>
+      <label class="f">Start<input type="time" name="time" id="nTime" required value="11:00" min="09:00" max="19:00" step="900"></label>
+      <label class="f">Length<select name="dur" id="nDur"><option value="30">30 min</option><option value="60" selected>1 hour</option><option value="90">1 h 30</option><option value="120">2 hours</option></select></label>
+    </div>
+    <p class="status" id="nStatus" aria-live="polite"></p>
+    <div class="actions"><button value="cancel" formnovalidate>Cancel</button><button value="save" class="primary">Book</button></div>
+  </form>
+</dialog>
+
+<script>
+const PROJECTS=['Chapal Courtyard 3','Arabian Park View','Double A Avenue'];
+const P={c:0,a:1,d:2};
+// Same sample leads as the other prototypes; keep the lists in step.
+// id, name, phone, project, stage, temp, qualified, visited
+const leads=[
+ [1,'Ayesha Khan','0300 555 0142','c',2,'warm',1,0],[2,'Bilal Ahmed','0321 555 0187','a',3,'warm',1,1],[3,'Hina Raza','0333 555 0119','d',3,'warm',1,0],
+ [4,'Sana Tariq','0345 555 0163','d',4,'hot',1,1],[5,'Omar Siddiqui','0301 555 0128','c',1,'cold',0,0],[6,'Farhan Ali','0312 555 0171','a',0,'cold',0,0],
+ [7,'Nadia Sheikh','0300 555 0195','c',5,'hot',1,1],[8,'Imran Qureshi','0322 555 0134','d',0,'warm',0,0],[9,'Rabia Hassan','0334 555 0156','c',1,'warm',1,0],
+ [10,'Danish Malik','0302 555 0177','a',2,'hot',1,0],[11,'Mahnoor Iqbal','0315 555 0102','c',0,'cold',0,0],[12,'Asad Butt','0346 555 0149','d',2,'warm',1,0],
+ [13,'Zara Ahmed','0300 555 0181','a',3,'hot',1,0],[14,'Kashif Mirza','0323 555 0124','c',1,'cold',0,0],[15,'Sobia Nawaz','0333 555 0166','d',4,'hot',1,1],
+ [16,'Waqar Hussain','0301 555 0138','a',0,'warm',1,0],[17,'Fatima Zaidi','0312 555 0193','c',2,'warm',1,0],[18,'Usama Rehman','0345 555 0115','d',1,'cold',0,0],
+ [19,'Amna Siddiqui','0321 555 0159','a',5,'hot',1,1],[20,'Hamza Sheikh','0334 555 0172','c',3,'warm',1,0],[21,'Mariam Javed','0302 555 0145','d',0,'cold',0,0],
+ [22,'Saad Akhtar','0315 555 0188','a',1,'warm',1,0],[23,'Iqra Shah','0346 555 0131','c',2,'cold',0,0],[24,'Yasir Khan','0300 555 0107','d',4,'warm',1,1]
+].map(([id,name,phone,p,stage,temp,q,v])=>({id,name,phone,project:PROJECTS[P[p]],stage,temp,qualified:!!q,visited:!!v}));
+const byId=id=>leads.find(l=>l.id===id);
+
+// The sample clock: Friday 25 December 2026, 1:30 pm. Weeks start on Monday.
+const NOW=new Date(2026,11,25,13,30),MON=new Date(2026,11,21);
+const d=(day,h,m)=>new Date(2026,11,21+day,h,m);
+let nextId=100;
+// Site visits here match the ones on followups.html.
+let mtgs=[
+ {id:1,lead:2,type:'visit',place:'site',project:'Arabian Park View',start:d(0,11,0),dur:60,done:true},
+ {id:2,lead:4,type:'visit',place:'site',project:'Double A Avenue',start:d(1,16,0),dur:60,done:true},
+ {id:3,lead:24,type:'visit',place:'site',project:'Double A Avenue',start:d(2,14,0),dur:90,done:true},
+ {id:4,lead:15,type:'meeting',place:'office',project:'Double A Avenue',start:d(3,12,0),dur:60,done:true},
+ {id:5,lead:7,type:'meeting',place:'office',project:'Chapal Courtyard 3',start:d(4,11,0),dur:60,done:true},
+ {id:6,lead:3,type:'visit',place:'site',project:'Double A Avenue',start:d(4,15,40),dur:60},
+ {id:7,lead:20,type:'visit',place:'site',project:'Chapal Courtyard 3',start:d(5,11,0),dur:60},
+ {id:8,lead:17,type:'visit',place:'site',project:'Chapal Courtyard 3',start:d(7,12,0),dur:60},
+ {id:9,lead:22,type:'meeting',place:'office',project:'Arabian Park View',start:d(8,15,0),dur:60}
+];
+
+const $=id=>document.getElementById(id);
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+// A confirmed site visit makes the lead hot.
+const tempOf=l=>l.visited?'hot':l.temp;
+const intl=p=>{const n=p.replace(/\D/g,'');return n?'92'+n.replace(/^0/,''):''};
+const flag=(c,s=14)=>`<svg class="${c}" width="${s*14/18}" height="${s}" viewBox="0 0 14 18" aria-hidden="true"><path d="M1.5 1v16" stroke="currentColor" stroke-width="2"/><path d="M2 2l11 4-11 4z" fill="currentColor"/></svg>`;
+const ICON={visit:'<path d="M2.5 13.5h11M4 13.5V7l4-3.5L12 7v6.5M6.5 13.5v-3h3v3"/>',meeting:'<circle cx="5.5" cy="5.5" r="2"/><circle cx="11" cy="6" r="1.6"/><path d="M1.8 13c.4-2.2 1.9-3.5 3.7-3.5s3.3 1.3 3.7 3.5M9.6 9.7c1.9-.4 3.9.6 4.6 3.3"/>'};
+const icon=t=>`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[t]}</svg>`;
+const TYPE={visit:'Site visit',meeting:'Office meeting'};
+const where=m=>m.place==='office'?'Pruvia office, Scheme 33':`${m.project} site office`;
+const time=x=>x.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase();
+const end=m=>new Date(+m.start+m.dur*60000);
+const sameDay=(a,b)=>a.toDateString()===b.toDateString();
+const addDays=(x,n)=>new Date(x.getFullYear(),x.getMonth(),x.getDate()+n);
+const iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+const wa=l=>`<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${intl(l.phone)}?text=${encodeURIComponent(`Assalam o Alaikum ${l.name}, this is Pruvia Properties about ${l.project}.`)}" aria-label="WhatsApp ${esc(l.name)}">WhatsApp</a>`;
+const call=l=>`<a class="btn" href="tel:+${intl(l.phone)}" aria-label="Call ${esc(l.name)}">Call</a>`;
+const who=l=>{const t=tempOf(l);return `<div class="who"><div class="name"><a class="lname" href="lead.html?id=${l.id}"><strong>${esc(l.name)}</strong></a><span class="temp ${t}">${flag(t)}${cap(t)}</span></div>
+  <div class="meta"><span class="tag">${esc(l.project)}</span><span>${l.qualified?'Qualified':'Non-qualified'}</span>${l.visited?'<span>Visit done</span>':''}</div></div>`};
+const overlaps=(a,b)=>a.start<end(b)&&b.start<end(a);
+console.assert(overlaps({start:d(0,11,0),dur:60},{start:d(0,11,30),dur:30})&&!overlaps({start:d(0,11,0),dur:60},{start:d(0,12,0),dur:30}),'overlap');
+
+const PIN='<svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M1 1h12L7 11z" fill="var(--pin)" stroke="var(--ink)" stroke-linejoin="round"/></svg>';
+const H0=9,H1=21,HR=64,yAt=x=>(x.getHours()+x.getMinutes()/60-H0)*HR;
+let weekStart=MON,day=NOW,view,picked=false;
+
+function weekDays(){return [...Array(7)].map((_,i)=>addDays(weekStart,i))}
+function rangeText(){const a=weekStart,b=addDays(a,6),m=x=>x.toLocaleDateString('en-GB',{month:'long'});
+  return a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${m(b)} ${b.getFullYear()}`:`${a.getDate()} ${m(a)} – ${b.getDate()} ${m(b)} ${b.getFullYear()}`}
+
+// Each meeting takes the first free lane in its cluster of overlaps; the cluster splits the width.
+function layout(list){
+  const out=new Map();let cluster=[],lanes=[],cEnd=0;
+  const flush=()=>{cluster.forEach(m=>out.get(m).n=lanes.length);cluster=[];lanes=[]};
+  for(const m of list){
+    if(cluster.length&&m.start>=cEnd)flush();
+    let i=lanes.findIndex(e=>e<=m.start);if(i<0){i=lanes.length;lanes.push(0)}
+    lanes[i]=end(m);out.set(m,{i,n:1});cluster.push(m);cEnd=Math.max(cEnd,+end(m));
+  }
+  flush();return out;
+}
+{const L=layout([{start:d(0,11,0),dur:60},{start:d(0,11,15),dur:60},{start:d(0,11,30),dur:60},{start:d(0,14,0),dur:30}]);
+ const v=[...L.values()];console.assert(v[0].n===3&&v[2].i===2&&v[3].n===1,'lanes')}
+function renderWeek(dir){
+  const days=weekDays();
+  let html='<div></div>'+days.map((x,i)=>`<button type="button" class="dayhead${sameDay(x,NOW)?' today':''}" data-head="${i}" aria-label="Open ${x.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}${sameDay(x,NOW)?', today':''}">${sameDay(x,NOW)?PIN:''}${x.toLocaleDateString('en-GB',{weekday:'short'})} <b>${x.getDate()}</b></button>`).join('');
+  html+=`<div class="axis">${[...Array(H1-H0+1)].map((_,i)=>`<span style="top:${i*HR}px">${(H0+i)%12||12} ${H0+i<12?'am':'pm'}</span>`).join('')}</div>`;
+  html+=days.map(x=>{
+    const list=mtgs.filter(m=>sameDay(m.start,x)).sort((a,b)=>a.start-b.start);
+    const lay=layout(list);
+    const blocks=list.map(m=>{const l=byId(m.lead),t=tempOf(l),h=Math.max(m.dur/60*HR-2,30),{i,n}=lay.get(m);
+      const pos=n>1?`left:calc(4px + ${i}*(100% - 8px)/${n});width:calc((100% - 8px)/${n} - 2px);`:'';
+      const body=h<45?`<span class="one">${flag(t,12)}<span>${time(m.start)}</span><strong>${esc(l.name)}</strong></span>`
+        :`<span class="t">${time(m.start)}<span class="temp ${t}">${flag(t,12)}${cap(t)}</span></span><span class="n">${icon(m.type)}${esc(l.name)}</span>${h>56?`<span class="p">${esc(m.project)}</span>`:''}`;
+      return `<button type="button" class="mtg${m.done?' done':''}" data-id="${m.id}" style="top:${yAt(m.start)}px;height:${h}px;${pos}"
+        aria-label="${TYPE[m.type]} with ${esc(l.name)}, ${cap(t)}, ${l.qualified?'qualified':'non-qualified'}, ${esc(m.project)}, ${time(m.start)} to ${time(end(m))}, ${esc(where(m))}${m.done?', done':''}">${body}</button>`}).join('');
+    const nowLine=sameDay(x,NOW)?`<div class="now" style="top:${yAt(NOW)}px" aria-hidden="true"><svg width="14" height="12" viewBox="0 0 14 12"><path d="M1 1h12L7 11z" fill="var(--pin)" stroke="var(--ink)" stroke-linejoin="round"/></svg></div>`:'';
+    return `<div class="col${x<new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate())?' past':''}">${blocks}${nowLine}</div>`;
+  }).join('');
+  const w=$('week');w.innerHTML=html;
+  if(dir){w.classList.remove('slide-next','slide-prev');void w.offsetWidth;w.classList.add(dir>0?'slide-next':'slide-prev')}
+}
+
+function renderStrip(){
+  const days=weekDays();
+  $('strip').innerHTML=days.map((x,i)=>{const n=mtgs.filter(m=>sameDay(m.start,x)).length,on=sameDay(x,day);
+    return `<button type="button" data-day="${i}" aria-pressed="${on}" tabindex="${on?0:-1}" aria-label="${x.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}, ${n} ${n===1?'meeting':'meetings'}"><small>${x.toLocaleDateString('en-GB',{weekday:'short'})}</small><b>${x.getDate()}</b><i>${n||'–'}</i></button>`}).join('')
+    +'<svg class="pin" id="pin" width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M1 1h12L7 11z" fill="var(--pin)" stroke="var(--ink)" stroke-linejoin="round"/></svg>';
+  placePin(false);
+}
+function placePin(animate){
+  const b=$('strip').querySelector('[aria-pressed=true]'),pin=$('pin');if(!b){pin.style.opacity=0;return}
+  pin.style.opacity='';
+  if(!animate)pin.style.transition='none';
+  pin.style.setProperty('--x',b.offsetLeft+b.offsetWidth/2+'px');
+  if(!animate){pin.getBoundingClientRect();pin.style.transition=''}
+}
+function renderAgenda(){
+  const list=mtgs.filter(m=>sameDay(m.start,day)).sort((a,b)=>a.start-b.start);
+  const rows=list.map((m,i)=>{const l=byId(m.lead),past=m.done;
+    const acts=past?`<span class="slot"></span>${wa(l)}<span class="slot"></span>`:`${call(l)}${wa(l)}<button type="button" data-open="${m.id}">Details</button>`;
+    return `<li class="enter${past?' isdone':''}" style="animation-delay:${Math.min(i,6)*40}ms" data-id="${m.id}"><div class="when">${time(m.start)}<small>to ${time(end(m))}</small></div>${who(l)}
+      <div class="what">${icon(m.type)}<span>${TYPE[m.type]}${past?' · done':''}<small>${esc(where(m))}</small></span></div><div class="acts">${acts}</div></li>`});
+  // On today, a now rule sits on the tape between what is past and what is next.
+  if(sameDay(day,NOW)){const k=list.findIndex(m=>m.start>NOW);rows.splice(k<0?rows.length:k,0,`<li class="nowrow"><div class="when">Now<span class="nt">, ${time(NOW)}</span>${PIN}</div><i aria-hidden="true"></i></li>`)}
+  $('agenda').innerHTML=list.length?rows.join(''):'<li class="empty enter">No meetings this day. Book one with the button above.</li>';
+}
+
+function render(dir){
+  $('range').textContent=rangeText();
+  if(view==='week')renderWeek(dir);else{renderStrip();renderAgenda()}
+}
+function setView(v,animate){
+  const go=()=>{view=v;$('weekView').hidden=v!=='week';$('dayView').hidden=v!=='day';
+    document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));render()};
+  animate&&document.startViewTransition&&!reduce()?document.startViewTransition(go):go();
+}
+function shiftWeek(n){
+  weekStart=addDays(weekStart,7*n);
+  day=sameDay(addDays(weekStart,NOW.getDay()===0?6:NOW.getDay()-1),NOW)?NOW:weekStart;
+  render(n);
+}
+
+$('prev').addEventListener('click',()=>shiftWeek(-1));
+$('next').addEventListener('click',()=>shiftWeek(1));
+$('todayBtn').addEventListener('click',()=>{const n=Math.round((MON-weekStart)/864e5/7);weekStart=MON;day=NOW;render(n);
+  if(view==='week'){const t=$('week').querySelector('.now');t&&t.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'})}});
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>b.dataset.view!==view&&setView(b.dataset.view,true)));
+$('strip').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;day=addDays(weekStart,+b.dataset.day);
+  $('strip').querySelectorAll('[data-day]').forEach(x=>{const on=x===b;x.setAttribute('aria-pressed',on);x.tabIndex=on?0:-1});placePin(true);renderAgenda()});
+$('strip').addEventListener('keydown',e=>{
+  const btns=[...$('strip').querySelectorAll('[data-day]')],i=btns.findIndex(b=>b.getAttribute('aria-pressed')==='true'),to={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:6}[e.key];
+  if(to==null)return;e.preventDefault();btns[(to+7)%7].click();btns[(to+7)%7].focus();
+});
+new ResizeObserver(()=>view==='day'&&placePin(false)).observe($('strip'));
+
+let undoFn=null,toastTimer;
+function toast(text,undo){
+  $('toastText').textContent=text;undoFn=undo;$('undo').hidden=!undo;$('toast').hidden=false;
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true;undoFn=null},6000);
+}
+$('undo').addEventListener('click',()=>{const u=undoFn;$('toast').hidden=true;undoFn=null;if(u){u();render()}});
+
+// Meeting details
+let open=null,opener=null;
+function showDetail(id,from){
+  open=mtgs.find(m=>m.id===id);opener=from;const m=open,l=byId(m.lead);
+  $('dTitle').textContent=`${TYPE[m.type]} with ${l.name}`;
+  $('dWho').innerHTML=who(l);
+  $('dFacts').innerHTML=`<dt>When</dt><dd>${m.start.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}, ${time(m.start)} to ${time(end(m))}</dd>
+    <dt>Where</dt><dd>${esc(where(m))}</dd><dt>Status</dt><dd>${m.done?'Done':m.start<NOW?'Started':'Booked'}</dd>`;
+  $('dActs').innerHTML=m.done?`${wa(l)}<button value="close" class="primary">Close</button>`
+    :`<button type="button" class="quiet grow" data-act="cancel">Cancel meeting</button>${call(l)}${wa(l)}<button type="button" class="primary" data-act="done">${m.type==='visit'?'Mark visit done':'Mark done'}</button>`;
+  $('detail').showModal();
+}
+$('week').addEventListener('click',e=>{
+  const b=e.target.closest('.mtg');if(b)return showDetail(+b.dataset.id,b);
+  const h=e.target.closest('[data-head]');if(h){day=addDays(weekStart,+h.dataset.head);picked=true;return setView('day',true)}
+  const c=e.target.closest('.col');if(!c)return;
+  const mins=Math.min(Math.max(Math.floor((e.clientY-c.getBoundingClientRect().top)/HR*2)*30,0),(H1-H0-1)*60);
+  openNew(addDays(weekStart,[...$('week').querySelectorAll('.col')].indexOf(c)),`${String(H0+Math.floor(mins/60)).padStart(2,'0')}:${mins%60?'30':'00'}`);
+});
+$('agenda').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)showDetail(+b.dataset.open,b)});
+$('detail').addEventListener('close',()=>{const f=opener&&document.contains(opener)?opener:null;(f||$('range')).focus?.({preventScroll:true})});
+$('dActs').addEventListener('click',e=>{
+  const act=e.target.closest('[data-act]')?.dataset.act;if(!act||!open)return;
+  const m=open,l=byId(m.lead);$('detail').close();
+  if(act==='done'){
+    const wasVisited=l.visited;m.done=true;if(m.type==='visit')l.visited=true;render();
+    toast(m.type==='visit'?`${l.name}: visit done, now hot`:`Meeting with ${l.name} marked done`,()=>{m.done=false;l.visited=wasVisited});
+  }else{
+    const i=mtgs.indexOf(m),el=document.querySelector(`[data-id="${m.id}"]`);
+    const go=()=>{mtgs.splice(i,1);render();toast(`Meeting with ${l.name} cancelled`,()=>mtgs.splice(i,0,m))};
+    if(el&&!reduce())el.animate([{opacity:1},{opacity:0,transform:'scale(.96)'}],{duration:160,easing:'ease-out'}).onfinish=go;else go();
+  }
+});
+
+// Book a meeting
+$('nLead').innerHTML=leads.filter(l=>l.stage<5).sort((a,b)=>a.name.localeCompare(b.name)).map(l=>`<option value="${l.id}">${esc(l.name)} · ${esc(l.project)}</option>`).join('');
+$('nProject').innerHTML=PROJECTS.map(p=>`<option>${esc(p)}</option>`).join('');
+function draft(){const f=$('newForm');return {start:new Date(`${f.date.value}T${f.time.value}`),dur:+f.dur.value}}
+function check(){
+  const x=draft(),s=$('nStatus');
+  if(isNaN(x.start)){s.textContent='';return}
+  const clash=mtgs.find(m=>overlaps(m,x));
+  s.className='status'+(clash?' ok':'');
+  s.innerHTML=clash?`<span class="clash"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="7" r="5.8"/><path d="M7 3.8V7l2.2 1.5"/></svg>Overlaps ${esc(byId(clash.lead).name)}, ${time(clash.start)} to ${time(end(clash))}</span>`
+    :x.start<NOW?'This time has already passed':'Free at this time';
+}
+function syncPlace(){const f=$('newForm');if(f.type.value==='visit')f.place.value='site';f.place.disabled=f.type.value==='visit'}
+$('newForm').addEventListener('change',e=>{
+  if(e.target.name==='lead')$('nProject').value=byId(+e.target.value).project;
+  if(e.target.name==='type')syncPlace();
+  check();
+});
+$('newForm').addEventListener('input',check);
+function openNew(date,at){
+  const f=$('newForm');f.reset();$('newDlg').returnValue='';
+  f.date.value=iso(date||(view==='day'?day:sameDay(weekStart,MON)?addDays(NOW,2):weekStart));if(at)f.time.value=at;
+  $('nProject').value=byId(+f.lead.value).project;syncPlace();check();$('newDlg').showModal();
+}
+$('book').addEventListener('click',()=>openNew());
+$('newDlg').addEventListener('close',()=>{
+  if($('newDlg').returnValue!=='save')return;
+  const f=$('newForm'),x=draft();if(isNaN(x.start))return;
+  const m={id:nextId++,lead:+f.lead.value,type:f.type.value,place:f.type.value==='visit'?'site':f.place.value,project:f.project.value,start:x.start,dur:x.dur};
+  mtgs.push(m);
+  const ws=addDays(new Date(x.start.getFullYear(),x.start.getMonth(),x.start.getDate()),-((x.start.getDay()+6)%7));
+  const n=Math.round((ws-weekStart)/864e5/7);weekStart=ws;day=x.start;render(n||undefined);
+  const el=document.querySelector(`[data-id="${m.id}"]`);if(el){el.classList.add('enter');el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'})}
+  toast(`${TYPE[m.type]} with ${byId(m.lead).name} booked, ${x.start.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})} ${time(x.start)}`,()=>{mtgs=mtgs.filter(y=>y!==m)});
+});
+
+const root=document.documentElement;
+function setTheme(t){root.dataset.theme=t;$('theme').textContent=t==='dark'?'Light':'Dark';$('theme').setAttribute('aria-label',`Switch to ${t==='dark'?'light':'dark'} theme`)}
+const params=new URLSearchParams(location.search);
+let saved=params.get('theme');
+try{saved=saved||localStorage.getItem('theme')}catch{}
+setTheme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('theme').addEventListener('click',()=>{const t=root.dataset.theme==='dark'?'light':'dark',go=()=>setTheme(t);
+  document.startViewTransition&&!reduce()?document.startViewTransition(go):go();try{localStorage.setItem('theme',t)}catch{}});
+
+// Phones get the day agenda; wider screens open on the week.
+const narrow=matchMedia('(max-width: 760px)');
+setView(narrow.matches?'day':params.get('view')||'week');
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>picked=true));
+// Narrow screens force the day agenda; widening goes back to the week unless the user chose Day.
+narrow.addEventListener('change',e=>{if(e.matches&&view==='week')setView('day');else if(!e.matches&&view==='day'&&!picked)setView('week')});
+</script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruvia CRM — Sign in</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Oswald:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light;--ground:#D9D2C4;--surface:#F2EEE4;--ink:#1C1A16;--muted:#554E42;--line:#C9C1B0;--action:#0A6BAA;--onaction:#fff;--hot:#B81F6A;--warm:#AD430B;--cold:#2F5A86;--pin:#A8C020;--control:#746B58;--error:#B3261E;--ease:cubic-bezier(.16,1,.3,1)}
+:root[data-theme=dark]{color-scheme:dark;--ground:#14120F;--surface:#1F1C17;--ink:#F2EEE4;--muted:#A59B8B;--line:#38332A;--action:#0C93E7;--onaction:#06121C;--hot:#FF62AE;--warm:#FF8A45;--cold:#7FB4E4;--pin:#C7E63B;--control:#7A7262;--error:#FF5449}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:var(--ground);color:var(--ink);font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+::selection{background:var(--pin);color:#14120F}
+:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+button,input{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:1px solid var(--control);background:none;border-radius:8px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:500;white-space:nowrap;transition:border-color .15s,background-color .15s,color .15s,transform .1s}
+button:hover{border-color:var(--ink)}
+button:active{transform:scale(.97)}
+button:disabled{cursor:progress;opacity:.7}
+[hidden]{display:none!important}
+.primary{background:var(--action);border-color:var(--action);color:var(--onaction);font-weight:600}
+.link{border:0;min-height:44px;padding:0;color:var(--action);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--ink)}
+.page{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);min-height:100vh}
+.side{background:var(--surface);display:flex;flex-direction:column;padding:28px 48px 32px;gap:32px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:8px;font:600 22px 'Oswald',sans-serif;letter-spacing:.02em}
+.brand svg{color:var(--pin)}
+.card{width:100%;max-width:400px;margin:clamp(24px,8vh,80px) 0 0;display:flex;flex-direction:column;gap:20px}
+h1{font:600 28px/1.15 'Oswald',sans-serif}
+.lede{color:var(--muted);margin-top:4px}
+.tabs{display:flex;position:relative;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-radius:6px 6px 0 0;min-height:48px;padding:0 4px;margin-right:20px;color:var(--muted)}
+.tabs button:hover{color:var(--ink)}
+.tabs button:active{transform:none}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:600}
+.ind{position:absolute;left:0;bottom:-1px;height:2px;width:100px;background:var(--action);transform-origin:0 0;transform:translateX(var(--x,0)) scaleX(var(--s,0));transition:transform .32s var(--ease)}
+form{display:flex;flex-direction:column;gap:16px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label,.field .lbl{font-weight:500}
+.forgot{align-self:flex-end;font-size:13px;margin-top:-4px}
+input{min-height:44px;background:var(--ground);border:1px solid var(--control);border-radius:8px;padding:0 12px;width:100%;caret-color:var(--action);font-size:15px;transition:border-color .15s}
+input:hover{border-color:var(--ink)}
+input[aria-invalid=true]{border-color:var(--error);border-width:2px;padding:0 11px}
+.hint{font-size:12px;color:var(--muted)}
+.err{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--error);font-weight:500}
+.err svg{flex:none;margin-top:2px}
+.pw{position:relative}
+.pw input{padding-right:72px}
+.pw button{position:absolute;right:2px;top:2px;min-height:40px;border:0;color:var(--muted);font-size:13px;padding:0 12px}
+.pw button:hover{color:var(--ink)}
+.tel{display:flex}
+.tel span{display:flex;align-items:center;padding:0 12px;border:1px solid var(--control);border-right:0;border-radius:8px 0 0 8px;background:var(--surface);color:var(--muted)}
+.tel input{border-radius:0 8px 8px 0}
+.wide{width:100%}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+.or::before,.or::after{content:'';flex:1;height:1px;background:var(--line)}
+.alert{display:flex;gap:10px;padding:12px 14px;border:2px solid var(--error);border-radius:8px;color:var(--ink)}
+.alert svg{flex:none;color:var(--error);margin-top:2px}
+.sent{display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid var(--line);border-radius:12px}
+.sent h2{font-size:15px;font-weight:600;display:flex;gap:8px;align-items:center}
+.sent p{color:var(--muted)}
+.foot{color:var(--muted);font-size:13px;margin-top:auto;padding-top:24px}
+.note{color:var(--muted);font-size:12px}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* The world on the right: the pipeline as a measured tape */
+.world{display:flex;flex-direction:column;justify-content:center;gap:40px;padding:48px clamp(32px,6vw,96px)}
+.world h2{font:600 clamp(32px,3.4vw,48px)/1.08 'Oswald',sans-serif;max-width:15ch}
+.world p{color:var(--muted);font-size:15px;max-width:46ch;margin-top:16px}
+.tape{position:relative;display:grid;grid-template-columns:repeat(6,1fr);max-width:720px}
+.tick{display:flex;flex-direction:column;align-items:center;padding-top:16px}
+.tick b{font:600 40px/1.1 'Oswald',sans-serif}
+.tick i{display:block;align-self:stretch;height:24px;margin:4px 0;border-bottom:2px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 10%) bottom/100% 7px no-repeat,linear-gradient(var(--ink),var(--ink)) center bottom/2px 24px no-repeat}
+.tick small{font-size:12px;color:var(--muted)}
+.tick.on small{color:var(--ink);font-weight:600}
+.tape .pin{position:absolute;top:0;left:calc(100%/12*7);transform:translateX(-50%)}
+.view{animation:enter .26s var(--ease) backwards}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+@media (max-width:1000px){.page{grid-template-columns:minmax(0,1fr)}.world{display:none}.side{padding:20px 24px 28px}.card{margin:24px auto}}
+@media (max-width:480px){.side{padding:16px 16px 24px}.card{margin:8px auto 24px}h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){
+  .ind{transition:none}
+  .view{animation:fade .12s backwards}
+  .spin{animation-duration:1.6s}
+  button:active{transform:none}
+  @keyframes fade{from{opacity:0}}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <section class="side">
+    <div class="top">
+      <div class="brand">
+        <svg width="16" height="22" viewBox="0 0 16 22" aria-hidden="true"><path d="M2 1v20" stroke="var(--ink)" stroke-width="2"/><path d="M3 2l12 4-12 4z" fill="currentColor" stroke="var(--ink)" stroke-linejoin="round"/></svg>
+        PRUVIA
+      </div>
+      <button id="theme" type="button">Dark</button>
+    </div>
+
+    <main class="card">
+      <div>
+        <h1 id="title">Your agency's pipeline</h1>
+        <p class="lede" id="lede">Today's leads, follow-ups and site visits</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Sign in or create an agency" id="tabs">
+        <button type="button" role="tab" id="t-in" data-tab="in" aria-controls="p-in">Sign in</button>
+        <button type="button" role="tab" id="t-up" data-tab="up" aria-controls="p-up">Create agency</button>
+        <span class="ind" id="ind" aria-hidden="true"></span>
+      </div>
+
+      <!-- Sign in -->
+      <div role="tabpanel" id="p-in" aria-labelledby="t-in">
+        <form id="fIn" novalidate>
+          <div class="alert" id="inAlert" role="alert" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4M8 11v.5"/></svg><span>That email and password don't match. Try again, or email yourself a sign-in link.</span></div>
+          <div class="field">
+            <label for="inEmail">Email</label>
+            <input id="inEmail" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="inEmailErr">
+            <p class="err" id="inEmailErr" hidden></p>
+          </div>
+          <div class="field">
+            <label for="inPw">Password</label>
+            <div class="pw"><input id="inPw" name="password" type="password" autocomplete="current-password" required aria-describedby="inPwErr"><button type="button" class="show" aria-controls="inPw" aria-pressed="false">Show</button></div>
+            <p class="err" id="inPwErr" hidden></p>
+            <button type="button" class="link forgot" id="forgot">Forgot password?</button>
+          </div>
+          <button class="primary wide" id="inBtn">Sign in</button>
+          <div class="or">or</div>
+          <button type="button" class="wide" id="linkBtn">Email me a sign-in link</button>
+        </form>
+        <div class="sent view" id="sentBox" role="status" hidden>
+          <h2><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="14" height="10" rx="1.5"/><path d="M2.5 4.8L9 10l6.5-5.2"/></svg><span id="sentTitle">Check your email</span></h2>
+          <p id="sentText"></p>
+          <button type="button" class="link" id="back">Use a different email</button>
+        </div>
+      </div>
+
+      <!-- Create agency -->
+      <div role="tabpanel" id="p-up" aria-labelledby="t-up" hidden>
+        <form id="fUp" novalidate>
+          <div class="field">
+            <label for="upAgency">Agency name</label>
+            <input id="upAgency" name="agency" autocomplete="organization" required maxlength="80" placeholder="e.g. Pruvia Properties" aria-describedby="upAgencyErr">
+            <p class="err" id="upAgencyErr" hidden></p>
+          </div>
+          <div class="field">
+            <label for="upPhone">Mobile number</label>
+            <div class="tel"><span aria-hidden="true">+92</span><input id="upPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required placeholder="300 1234567" maxlength="13" aria-describedby="upPhoneHint upPhoneErr"></div>
+            <p class="hint" id="upPhoneHint">Pakistan (+92) mobile, used for WhatsApp. Starting with 0 is fine.</p>
+            <p class="err" id="upPhoneErr" hidden></p>
+          </div>
+          <div class="field">
+            <label for="upEmail">Email</label>
+            <input id="upEmail" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="upEmailErr">
+            <p class="err" id="upEmailErr" hidden></p>
+          </div>
+          <div class="field">
+            <label for="upPw">Password</label>
+            <div class="pw"><input id="upPw" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="upPwHint upPwErr"><button type="button" class="show" aria-controls="upPw" aria-pressed="false">Show</button></div>
+            <p class="hint" id="upPwHint">At least 8 characters</p>
+            <p class="err" id="upPwErr" hidden></p>
+          </div>
+          <button class="primary wide" id="upBtn">Create agency</button>
+        </form>
+      </div>
+    </main>
+
+    <p class="foot" id="foot">Joining an agency that already uses Pruvia? Ask its owner to add you.</p>
+    <p class="note">Prototype for design review: nothing is sent or stored. Any email signs in; the password "wrong" shows the error state.</p>
+  </section>
+
+  <section class="world" aria-labelledby="worldTitle">
+    <div>
+      <h2 id="worldTitle">Every lead, from first message to booking</h2>
+      <p>One pipeline for the leads your agency gets from Meta ads and WhatsApp, with follow-ups and site visits that don't get missed.</p>
+    </div>
+    <div class="tape" role="img" aria-label="Sample pipeline: New 18, Contacted 24, Interested 15, Visit scheduled 9, Negotiation 4, Closed 6">
+      <div class="tick"><b>18</b><i></i><small>New</small></div>
+      <div class="tick"><b>24</b><i></i><small>Contacted</small></div>
+      <div class="tick"><b>15</b><i></i><small>Interested</small></div>
+      <div class="tick on"><b>9</b><i></i><small>Visit scheduled</small></div>
+      <div class="tick"><b>4</b><i></i><small>Negotiation</small></div>
+      <div class="tick"><b>6</b><i></i><small>Closed</small></div>
+      <svg class="pin" width="16" height="14" viewBox="0 0 14 12" aria-hidden="true"><path d="M1 1h12L7 11z" fill="var(--pin)" stroke="var(--ink)" stroke-linejoin="round"/></svg>
+      <p class="note" style="grid-column:1/-1;margin-top:12px">Sample numbers</p>
+    </div>
+  </section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ERR='<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4M8 11v.5"/></svg>';
+const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+// Pakistani mobile: 3xx xxxxxxx, with or without the leading 0 or +92.
+const mobile=v=>{let d=v.replace(/\D/g,'');if(d.startsWith('92'))d=d.slice(2);if(d.startsWith('0'))d=d.slice(1);return /^3\d{9}$/.test(d)?d:null};
+console.assert(mobile('0300 1234567')==='3001234567'&&mobile('+92 300 1234567')==='3001234567'&&mobile('3001234567')==='3001234567'&&!mobile('021 1234567')&&!mobile('0300 12345'),'mobile');
+console.assert(emailOk('a@b.pk')&&!emailOk('a@b')&&!emailOk('a b@c.com'),'email');
+
+function setErr(input,msg){
+  const p=$(input.id+'Err');
+  input.setAttribute('aria-invalid',!!msg);
+  p.hidden=!msg;p.innerHTML=msg?ERR+'<span>'+msg+'</span>':'';
+  return !msg;
+}
+// Errors show once someone has left a field or tried to submit, and clear as soon as it is fixed.
+function live(input,check){
+  input.addEventListener('blur',()=>{if(input.value)setErr(input,check())});
+  input.addEventListener('input',()=>{if(input.getAttribute('aria-invalid')==='true')setErr(input,check())});
+}
+const checks={
+  inEmail:()=>!$('inEmail').value.trim()?'Enter your email':emailOk($('inEmail').value.trim())?'':'Enter an email like name@agency.pk',
+  inPw:()=>$('inPw').value?'':'Enter your password',
+  upAgency:()=>$('upAgency').value.trim()?'':"Enter your agency's name",
+  upPhone:()=>!$('upPhone').value.trim()?'Enter a mobile number':mobile($('upPhone').value)?'':'Enter a mobile number like 300 1234567',
+  upEmail:()=>!$('upEmail').value.trim()?'Enter your email':emailOk($('upEmail').value.trim())?'':'Enter an email like name@agency.pk',
+  upPw:()=>!$('upPw').value?'Choose a password':$('upPw').value.length<8?'Use at least 8 characters':''
+};
+Object.entries(checks).forEach(([id,fn])=>live($(id),fn));
+function validate(ids){let first=null;ids.forEach(id=>{if(!setErr($(id),checks[id]())&&!first)first=$(id)});if(first)first.focus();return !first}
+
+document.querySelectorAll('.show').forEach(b=>b.addEventListener('click',()=>{
+  const i=$(b.getAttribute('aria-controls')),on=i.type==='password';
+  i.type=on?'text':'password';b.textContent=on?'Hide':'Show';b.setAttribute('aria-pressed',on);
+}));
+$('upPhone').addEventListener('blur',()=>{const m=mobile($('upPhone').value);if(m)$('upPhone').value=`${m.slice(0,3)} ${m.slice(3)}`});
+
+function busy(btn,label){btn.disabled=true;btn.dataset.label=btn.textContent;btn.innerHTML=`<span class="spin" aria-hidden="true"></span>${label}`}
+function idle(btn){btn.disabled=false;btn.textContent=btn.dataset.label}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+$('fIn').addEventListener('submit',async e=>{
+  e.preventDefault();$('inAlert').hidden=true;
+  if(!validate(['inEmail','inPw']))return;
+  busy($('inBtn'),'Signing in');await wait(700);
+  if($('inPw').value==='wrong'){idle($('inBtn'));$('inAlert').hidden=false;$('inPw').select();return}
+  location.href='dashboard.html';
+});
+function showSent(title,text){
+  $('fIn').hidden=true;$('sentBox').hidden=false;$('sentTitle').textContent=title;$('sentText').textContent=text;$('back').focus();
+}
+$('linkBtn').addEventListener('click',async()=>{
+  $('inAlert').hidden=true;setErr($('inPw'),'');
+  if(!validate(['inEmail']))return;
+  busy($('linkBtn'),'Sending link');await wait(600);idle($('linkBtn'));
+  showSent('Check your email',`We sent a sign-in link to ${$('inEmail').value.trim()}. It works once, for the next hour.`);
+});
+$('forgot').addEventListener('click',async()=>{
+  $('inAlert').hidden=true;setErr($('inPw'),'');
+  if(!validate(['inEmail']))return;
+  busy($('forgot'),'Sending');await wait(600);idle($('forgot'));
+  showSent('Reset your password',`We sent a link to ${$('inEmail').value.trim()} to choose a new password.`);
+});
+$('back').addEventListener('click',()=>{$('sentBox').hidden=true;$('fIn').hidden=false;$('inEmail').select()});
+
+$('fUp').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!validate(['upAgency','upPhone','upEmail','upPw']))return;
+  busy($('upBtn'),'Creating your agency');await wait(900);
+  location.href='dashboard.html';
+});
+
+// Tabs
+let tab='in';
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function placeInd(animate){
+  const b=$('t-'+tab),ind=$('ind');
+  if(!animate)ind.style.transition='none';
+  ind.style.setProperty('--x',b.offsetLeft+'px');ind.style.setProperty('--s',b.offsetWidth/100);
+  if(!animate){ind.getBoundingClientRect();ind.style.transition=''}
+}
+function select(k,focus){
+  tab=k;
+  tabs.forEach(b=>{const on=b.dataset.tab===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$(b.getAttribute('aria-controls')).hidden=!on});
+  const panel=$('p-'+k);panel.classList.remove('view');void panel.offsetWidth;panel.classList.add('view');
+  $('title').textContent=k==='in'?"Your agency's pipeline":'Start your agency';
+  $('lede').textContent=k==='in'?"Today's leads, follow-ups and site visits":'Set up Pruvia. You become the owner.';
+  document.title=`Pruvia CRM — ${k==='in'?'Sign in':'Create agency'}`;
+  placeInd(true);if(focus)$('t-'+k).focus();
+  history.replaceState(null,'',k==='up'?'#create':location.pathname+location.search);
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b&&b.dataset.tab!==tab)select(b.dataset.tab)});
+$('tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();select(tab==='in'?'up':'in',true)});
+select(location.hash==='#create'?'up':'in');
+requestAnimationFrame(()=>placeInd(false));
+new ResizeObserver(()=>placeInd(false)).observe($('tabs'));
+
+const root=document.documentElement;
+function setTheme(t){root.dataset.theme=t;$('theme').textContent=t==='dark'?'Light':'Dark';$('theme').setAttribute('aria-label',`Switch to ${t==='dark'?'light':'dark'} theme`)}
+let saved=new URLSearchParams(location.search).get('theme');
+try{saved=saved||localStorage.getItem('theme')}catch{}
+setTheme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('theme').addEventListener('click',()=>{const t=root.dataset.theme==='dark'?'light':'dark',go=()=>setTheme(t);
+  document.startViewTransition&&!reduce()?document.startViewTransition(go):go();try{localStorage.setItem('theme',t)}catch{}});
+</script>
+</body>
+</html>

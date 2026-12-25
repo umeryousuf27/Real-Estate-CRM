@@ -1,0 +1,9 @@
+{
+  "name": "Pruvia CRM",
+  "short_name": "Pruvia",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#d9d2c4",
+  "theme_color": "#0c93e7",
+  "icons": [{ "src": "/favicon.ico", "sizes": "48x48", "type": "image/x-icon" }]
+}

@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruvia CRM — Add lead</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Oswald:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light;--ground:#D9D2C4;--surface:#F2EEE4;--ink:#1C1A16;--muted:#554E42;--line:#C9C1B0;--action:#0A6BAA;--onaction:#fff;--hot:#B81F6A;--warm:#AD430B;--cold:#2F5A86;--pin:#A8C020;--control:#746B58;--error:#B3261E;--ease:cubic-bezier(.16,1,.3,1)}
+:root[data-theme=dark]{color-scheme:dark;--ground:#14120F;--surface:#1F1C17;--ink:#F2EEE4;--muted:#A59B8B;--line:#38332A;--action:#0C93E7;--onaction:#06121C;--hot:#FF62AE;--warm:#FF8A45;--cold:#7FB4E4;--pin:#C7E63B;--control:#7A7262;--error:#FF5449}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ground);color:var(--ink);font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+::selection{background:var(--pin);color:#14120F}
+:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:1px solid var(--control);background:none;border-radius:8px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:500;white-space:nowrap;transition:border-color .15s,background-color .15s,color .15s,transform .1s}
+button:hover,.btn:hover{border-color:var(--ink)}
+button:active,.btn:active{transform:scale(.97)}
+button:disabled{cursor:progress;opacity:.7}
+[hidden]{display:none!important}
+.primary{background:var(--action);border-color:var(--action);color:var(--onaction);font-weight:600}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+header .wrap{display:flex;align-items:center;gap:32px;min-height:72px}
+.brand{display:flex;align-items:center;gap:8px;font:600 22px 'Oswald',sans-serif;letter-spacing:.02em}
+.brand svg{color:var(--pin)}
+nav{display:flex;gap:4px;margin-right:auto}
+nav a,nav span{padding:10px 12px;color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--ink)}
+nav span[aria-disabled]{opacity:.5;cursor:not-allowed}
+nav [aria-current]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px var(--action)}
+main{max-width:760px;padding-bottom:120px}
+.crumb{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--muted);text-decoration:none}
+.crumb:hover{color:var(--ink)}
+h1{font:600 28px/1.15 'Oswald',sans-serif;margin:4px 0 4px}
+.lede{color:var(--muted);margin-bottom:20px}
+form{display:flex;flex-direction:column;gap:20px}
+fieldset{border:0;background:var(--surface);border-radius:12px;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+legend{float:left;width:100%;grid-column:1/-1;font-size:15px;font-weight:600;margin-bottom:-4px}
+legend+*{clear:both}
+.full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field>label,.field>.lbl{font-weight:500}
+.opt{font-weight:400;color:var(--muted)}
+input,select,textarea{min-height:44px;background:var(--ground);border:1px solid var(--control);border-radius:8px;padding:0 12px;width:100%;caret-color:var(--action);font-size:15px;transition:border-color .15s}
+input:hover,select:hover,textarea:hover{border-color:var(--ink)}
+textarea{padding:10px 12px;min-height:88px;resize:vertical}
+[aria-invalid=true]{border-color:var(--error);border-width:2px}
+input[aria-invalid=true]{padding:0 11px}
+.hint{font-size:12px;color:var(--muted)}
+.err{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--error);font-weight:500}
+.err svg{flex:none;margin-top:2px}
+.dupe{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}
+.dupe a{color:var(--action);text-underline-offset:3px}
+.tel{display:flex}
+.tel span{display:flex;align-items:center;padding:0 12px;border:1px solid var(--control);border-right:0;border-radius:8px 0 0 8px;background:var(--surface);color:var(--muted)}
+.tel input{border-radius:0 8px 8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--control);border-radius:8px;cursor:pointer;transition:border-color .15s,background-color .15s}
+.chips label:hover{border-color:var(--ink)}
+.chips input{position:absolute;opacity:0;inset:0;margin:0;min-height:0;cursor:pointer}
+.chips label:has(:checked){background:var(--ground);border-color:var(--ink);font-weight:600}
+.chips label:has(:focus-visible){outline:2px solid var(--action);outline-offset:2px}
+.chips label:has(:disabled){opacity:.5;cursor:not-allowed}
+.chips label:has(:disabled:checked){opacity:1}
+.chips[aria-invalid=true] label{border-color:var(--error)}
+.size{display:grid;grid-template-columns:1fr 132px;gap:8px}
+.money{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.money span{color:var(--muted)}
+.suffix{position:relative}
+.suffix input{padding-right:52px}
+.suffix i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--muted);pointer-events:none}
+.readout{font:600 24px/1.2 'Oswald',sans-serif}
+.readout:empty{display:none}
+.hot{color:var(--hot)}.warm{color:var(--warm)}.cold{color:var(--cold)}
+.bar{position:sticky;bottom:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;background:var(--ground);border-top:1px solid var(--line)}
+.bar .status{color:var(--muted);font-size:13px}
+.bar div{display:flex;gap:8px}
+.alert{display:flex;gap:10px;padding:12px 14px;border:2px solid var(--error);border-radius:8px}
+.alert svg{flex:none;color:var(--error);margin-top:2px}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.note{color:var(--muted);font-size:12px}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+@media (max-width:760px){
+  .wrap{padding:0 14px}
+  header .wrap{gap:8px;justify-content:space-between}
+  nav{position:fixed;inset:auto 0 0 0;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);gap:0;z-index:3;padding-bottom:env(safe-area-inset-bottom)}
+  nav a,nav span{font-size:11px;text-align:center;padding:16px 0}
+  nav [aria-current]{box-shadow:inset 0 2px var(--action)}
+  main{padding-bottom:140px}
+  fieldset{grid-template-columns:1fr;padding:14px 12px}
+  .bar{bottom:calc(52px + env(safe-area-inset-bottom));padding:10px 0}
+  .bar .status{display:none}
+  .bar div{flex:1}.bar div>*{flex:1}
+}
+@media (min-width:761px){.navmore{display:none}}
+@media (prefers-reduced-motion:reduce){button:active,.btn:active{transform:none}.spin{animation-duration:1.6s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg width="16" height="22" viewBox="0 0 16 22" aria-hidden="true"><path d="M2 1v20" stroke="var(--ink)" stroke-width="2"/><path d="M3 2l12 4-12 4z" fill="currentColor" stroke="var(--ink)" stroke-linejoin="round"/></svg>
+      PRUVIA
+    </div>
+    <nav aria-label="Main">
+      <a href="dashboard.html">Dashboard</a><a href="leads.html" aria-current="page">Leads</a><a href="followups.html">Follow-ups</a><a href="meetings.html">Meetings</a><span class="navmore" aria-disabled="true">More</span>
+    </nav>
+    <button id="theme" type="button">Dark</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <a class="crumb" id="back" href="leads.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span id="backText">Leads</span></a>
+  <h1 id="title">Add lead</h1>
+  <p class="lede" id="lede">Name, number and project are enough to start. New leads start as non-qualified and warm; change them if you know more.</p>
+
+  <form id="form" novalidate>
+    <div class="alert" id="alert" role="alert" tabindex="-1" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4M8 11v.5"/></svg><span id="alertText"></span></div>
+
+    <fieldset>
+      <legend>Contact</legend>
+      <div class="field full">
+        <label for="name">Name</label>
+        <input id="name" name="name" required maxlength="60" autocomplete="off" aria-describedby="nameErr">
+        <p class="err" id="nameErr" hidden></p>
+      </div>
+      <div class="field">
+        <label for="phone">Mobile number</label>
+        <div class="tel"><span aria-hidden="true">+92</span><input id="phone" name="phone" type="tel" inputmode="numeric" required placeholder="300 1234567" maxlength="13" autocomplete="off" aria-describedby="phoneHint phoneErr phoneDupe"></div>
+        <p class="hint" id="phoneHint">Pakistan (+92) mobile, used for WhatsApp</p>
+        <p class="err" id="phoneErr" hidden></p>
+        <p class="dupe" id="phoneDupe" role="status" hidden></p>
+      </div>
+      <div class="field">
+        <label for="email">Email <span class="opt">(optional)</span></label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="off" aria-describedby="emailErr">
+        <p class="err" id="emailErr" hidden></p>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Project and pipeline</legend>
+      <div class="field">
+        <label for="project">Project</label>
+        <select id="project" name="project" required aria-describedby="projectErr"><option value="">Choose a project</option></select>
+        <p class="err" id="projectErr" hidden></p>
+      </div>
+      <div class="field">
+        <label for="stage">Stage</label>
+        <select id="stage" name="stage"></select>
+      </div>
+      <div class="field">
+        <label for="source">Source</label>
+        <select id="source" name="source"></select>
+      </div>
+      <div class="field">
+        <label for="agent">Assigned agent</label>
+        <select id="agent" name="agent"></select>
+      </div>
+      <div class="field full">
+        <span class="lbl" id="qualLbl">Qualification</span>
+        <div class="chips" role="radiogroup" aria-labelledby="qualLbl" aria-describedby="qualErr" id="qual">
+          <label><input type="radio" name="qualified" value="1">Qualified</label>
+          <label><input type="radio" name="qualified" value="0" checked>Non-qualified</label>
+        </div>
+        <p class="err" id="qualErr" hidden></p>
+      </div>
+      <div class="field full">
+        <span class="lbl" id="tempLbl">Temperature</span>
+        <div class="chips" role="radiogroup" aria-labelledby="tempLbl" aria-describedby="tempsErr" id="temps"></div>
+        <p class="err" id="tempsErr" hidden></p>
+        <p class="hint" id="tempHint" hidden>Hot since the site visit</p>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Requirements</legend>
+      <div class="field full">
+        <span class="lbl" id="typeLbl">Looking for <span class="opt">(optional)</span></span>
+        <div class="chips" role="radiogroup" aria-labelledby="typeLbl" id="types"></div>
+      </div>
+      <div class="field">
+        <label for="size">Size <span class="opt">(optional)</span></label>
+        <div class="size"><input id="size" name="size" inputmode="decimal" placeholder="120" maxlength="6" autocomplete="off" aria-describedby="sizeErr"><select id="unit" name="unit" aria-label="Size unit"><option value="sq yd">sq yd</option><option value="marla">marla</option></select></div>
+        <p class="err" id="sizeErr" hidden></p>
+      </div>
+      <div class="field">
+        <span class="lbl" id="purposeLbl">Purpose <span class="opt">(optional)</span></span>
+        <div class="chips" role="radiogroup" aria-labelledby="purposeLbl">
+          <label><input type="radio" name="purpose" value="Living">Living</label>
+          <label><input type="radio" name="purpose" value="Investment">Investment</label>
+        </div>
+      </div>
+      <div class="field full">
+        <span class="lbl" id="budgetLbl">Budget <span class="opt">(optional)</span></span>
+        <div class="money" role="group" aria-labelledby="budgetLbl">
+          <div class="suffix"><input id="min" name="min" inputmode="decimal" placeholder="80" maxlength="6" autocomplete="off" aria-label="Minimum, in lakh" aria-describedby="budgetErr"><i aria-hidden="true">lakh</i></div>
+          <span aria-hidden="true">to</span>
+          <div class="suffix"><input id="max" name="max" inputmode="decimal" placeholder="120" maxlength="6" autocomplete="off" aria-label="Maximum, in lakh" aria-describedby="budgetErr"><i aria-hidden="true">lakh</i></div>
+        </div>
+        <p class="readout" id="readout" aria-live="polite"></p>
+        <p class="hint">In lakh rupees. 100 lakh is 1 crore.</p>
+        <p class="err" id="budgetErr" hidden></p>
+      </div>
+      <div class="field full">
+        <label for="more">Other requirements <span class="opt">(optional)</span></label>
+        <textarea id="more" name="more" maxlength="300" placeholder="e.g. corner plot, east facing, near the main road"></textarea>
+      </div>
+    </fieldset>
+
+    <div class="bar">
+      <span class="status" id="status">Nothing changed yet</span>
+      <div><a class="btn" id="cancel" href="leads.html">Cancel</a><button class="primary" id="save">Save lead</button></div>
+    </div>
+  </form>
+  <p class="note">Prototype for design review: nothing is saved. Sample data, no real leads or phone numbers.</p>
+</main>
+
+<script>
+const PROJECTS=['Chapal Courtyard 3','Arabian Park View','Double A Avenue'];
+const STAGES=['New','Contacted','Interested','Visit scheduled','Negotiation','Closed'];
+const SOURCES=['Meta ad','WhatsApp','Referral','Walk-in'];
+const AGENTS=['Kamran','Zainab','Usman','Mehwish'];
+const TYPES=['Plot','House','Apartment','Commercial'];
+const P={c:0,a:1,d:2};
+// Same sample leads as the other prototypes; keep the lists in step.
+const leads=[
+ [1,'Ayesha Khan','0300 555 0142','c',2,'warm',1,0,'Meta ad','Kamran'],[2,'Bilal Ahmed','0321 555 0187','a',3,'warm',1,1,'WhatsApp','Zainab'],[3,'Hina Raza','0333 555 0119','d',3,'warm',1,0,'Referral','Kamran'],
+ [4,'Sana Tariq','0345 555 0163','d',4,'hot',1,1,'Meta ad','Usman'],[5,'Omar Siddiqui','0301 555 0128','c',1,'cold',0,0,'Meta ad','Mehwish'],[6,'Farhan Ali','0312 555 0171','a',0,'cold',0,0,'WhatsApp','Zainab'],
+ [7,'Nadia Sheikh','0300 555 0195','c',5,'hot',1,1,'Walk-in','Usman'],[8,'Imran Qureshi','0322 555 0134','d',0,'warm',0,0,'Meta ad','Kamran'],[9,'Rabia Hassan','0334 555 0156','c',1,'warm',1,0,'Referral','Mehwish'],
+ [10,'Danish Malik','0302 555 0177','a',2,'hot',1,0,'Meta ad','Usman'],[11,'Mahnoor Iqbal','0315 555 0102','c',0,'cold',0,0,'Meta ad','Zainab'],[12,'Asad Butt','0346 555 0149','d',2,'warm',1,0,'WhatsApp','Kamran'],
+ [13,'Zara Ahmed','0300 555 0181','a',3,'hot',1,0,'Meta ad','Mehwish'],[14,'Kashif Mirza','0323 555 0124','c',1,'cold',0,0,'Walk-in','Usman'],[15,'Sobia Nawaz','0333 555 0166','d',4,'hot',1,1,'Referral','Zainab'],
+ [16,'Waqar Hussain','0301 555 0138','a',0,'warm',1,0,'Meta ad','Kamran'],[17,'Fatima Zaidi','0312 555 0193','c',2,'warm',1,0,'WhatsApp','Mehwish'],[18,'Usama Rehman','0345 555 0115','d',1,'cold',0,0,'Meta ad','Usman'],
+ [19,'Amna Siddiqui','0321 555 0159','a',5,'hot',1,1,'Referral','Zainab'],[20,'Hamza Sheikh','0334 555 0172','c',3,'warm',1,0,'Meta ad','Kamran'],[21,'Mariam Javed','0302 555 0145','d',0,'cold',0,0,'WhatsApp','Mehwish'],
+ [22,'Saad Akhtar','0315 555 0188','a',1,'warm',1,0,'Meta ad','Usman'],[23,'Iqra Shah','0346 555 0131','c',2,'cold',0,0,'Walk-in','Zainab'],[24,'Yasir Khan','0300 555 0107','d',4,'warm',1,1,'Meta ad','Kamran']
+].map(([id,name,phone,p,stage,temp,q,v,source,agent])=>({id,name,phone,project:PROJECTS[P[p]],stage,temp,qualified:!!q,visited:!!v,source,agent}));
+const SIZES=[[120,'sq yd'],[5,'marla'],[240,'sq yd'],[10,'marla'],[80,'sq yd']],BUDGETS=[[60,90],[80,120],[120,180],[45,70],[150,250]];
+
+const $=id=>document.getElementById(id);
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const flag=c=>`<svg class="${c}" width="11" height="14" viewBox="0 0 14 18" aria-hidden="true"><path d="M1.5 1v16" stroke="currentColor" stroke-width="2"/><path d="M2 2l11 4-11 4z" fill="currentColor"/></svg>`;
+const ERR='<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4M8 11v.5"/></svg>';
+const opts=(a,sel)=>a.map((x,i)=>`<option value="${i}"${i===sel?' selected':''}>${esc(x)}</option>`).join('');
+const mobile=v=>{let d=v.replace(/\D/g,'');if(d.startsWith('92'))d=d.slice(2);if(d.startsWith('0'))d=d.slice(1);return /^3\d{9}$/.test(d)?d:null};
+const num=v=>{const t=v.trim();return t===''?null:/^\d+(\.\d+)?$/.test(t)?+t:NaN};
+const lakh=n=>n>=100?`${+(n/100).toFixed(2)} crore`:`${+n.toFixed(2)} lakh`;
+console.assert(lakh(80)==='80 lakh'&&lakh(120)==='1.2 crore'&&lakh(37.5)==='37.5 lakh','lakh');
+console.assert(mobile('0345 555 0163')==='3455550163'&&!mobile('0345 555'),'mobile');
+
+const params=new URLSearchParams(location.search);
+const editing=leads.find(l=>l.id===+params.get('id'));
+
+$('project').innerHTML+=PROJECTS.map(p=>`<option>${esc(p)}</option>`).join('');
+$('stage').innerHTML=opts(STAGES,editing?editing.stage:0);
+$('source').innerHTML=opts(SOURCES,editing?SOURCES.indexOf(editing.source):0);
+$('agent').innerHTML=opts(AGENTS,editing?AGENTS.indexOf(editing.agent):0);
+$('temps').innerHTML=['hot','warm','cold'].map(t=>`<label><input type="radio" name="temp" value="${t}"${t==='warm'?' checked':''}>${flag(t)}${t[0].toUpperCase()+t.slice(1)}</label>`).join('');
+$('types').innerHTML=TYPES.map((t,i)=>`<label><input type="radio" name="type" value="${t}">${t}</label>`).join('');
+
+const f=$('form');
+if(editing){
+  document.title=`Pruvia CRM — Edit ${editing.name}`;
+  $('title').textContent=`Edit ${editing.name}`;$('lede').textContent='Changes show on the lead and everywhere it appears.';
+  $('back').href=$('cancel').href=`lead.html?id=${editing.id}`;$('backText').textContent=editing.name;
+  f.name.value=editing.name;f.phone.value=editing.phone.replace(/^0/,'');f.project.value=editing.project;
+  f.querySelector(`[name=qualified][value="${editing.qualified?1:0}"]`).checked=true;
+  f.querySelector(`[name=temp][value="${editing.visited?'hot':editing.temp}"]`).checked=true;
+  // A confirmed site visit makes the lead hot, so temperature is fixed after a visit.
+  if(editing.visited){f.querySelectorAll('[name=temp]').forEach(r=>r.disabled=true);$('tempHint').hidden=false;
+    f.querySelector('[name=temp][value=hot]').closest('label').insertAdjacentHTML('beforeend','<svg class="lock" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="5.5" width="8" height="5.5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg>')}
+  f.querySelector(`[name=type][value="${TYPES[editing.id%4]}"]`).checked=true;
+  const [s,u]=SIZES[editing.id%5];f.size.value=s;f.unit.value=u;
+  f.querySelector(`[name=purpose][value="${editing.id%3?'Living':'Investment'}"]`).checked=true;
+  [f.min.value,f.max.value]=BUDGETS[editing.id%5];
+  $('save').textContent='Save changes';
+}
+
+function setErr(el,msg){
+  const p=$(el.id+'Err');el.setAttribute('aria-invalid',!!msg);
+  p.hidden=!msg;p.innerHTML=msg?ERR+'<span>'+msg+'</span>':'';return !msg;
+}
+const checks={
+  name:()=>f.name.value.trim()?'':"Enter the lead's name",
+  phone:()=>!f.phone.value.trim()?'Enter a mobile number':mobile(f.phone.value)?'':'Enter a mobile number like 300 1234567',
+  email:()=>!f.email.value.trim()||/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim())?'':'Enter an email like name@mail.com, or leave it empty',
+  project:()=>f.project.value?'':'Choose the project the lead is asking about',
+  size:()=>{const n=num(f.size.value);return n===null||n>0?'':'Enter the size as a number, e.g. 120'},
+  budget:()=>{const a=num(f.min.value),b=num(f.max.value);
+    if(Number.isNaN(a)||Number.isNaN(b))return 'Enter amounts as numbers in lakh, e.g. 80';
+    if(a!==null&&b!==null&&b<a)return 'The maximum is less than the minimum';return ''}
+};
+const target=id=>id==='budget'?$('min'):id==='qual'?f.querySelector('[name=qualified]'):id==='temps'?f.querySelector('[name=temp]'):$(id);
+function check(id){const el=target(id),ok=setErr(id==='qual'||id==='temps'?$(id):id==='budget'?{id:'budget',setAttribute:(k,v)=>{$('min').setAttribute(k,v);$('max').setAttribute(k,v)}}:el,checks[id]());return ok}
+['name','phone','email','project','size'].forEach(id=>{
+  $(id).addEventListener('blur',()=>{if($(id).value)check(id)});
+  $(id).addEventListener('input',()=>{if($(id).getAttribute('aria-invalid')==='true')check(id)});
+  $(id).addEventListener('change',()=>{if(id==='project')check(id)});
+});
+['min','max'].forEach(id=>$(id).addEventListener('input',()=>{readout();if($('min').getAttribute('aria-invalid')==='true')check('budget')}));
+['min','max'].forEach(id=>$(id).addEventListener('blur',()=>check('budget')));
+function readout(){const a=num(f.min.value),b=num(f.max.value);
+  $('readout').textContent=Number.isNaN(a)||Number.isNaN(b)?'':a!==null&&b!==null?`${lakh(a)} – ${lakh(b)}`:a!==null?`From ${lakh(a)}`:b!==null?`Up to ${lakh(b)}`:''}
+readout();
+
+// The same number already on another lead: offer it instead of creating a duplicate.
+$('phone').addEventListener('blur',()=>{
+  const m=mobile(f.phone.value),d=$('phoneDupe');
+  if(m)f.phone.value=`${m.slice(0,3)} ${m.slice(3)}`;
+  const hit=m&&leads.find(l=>mobile(l.phone)===m&&(!editing||l.id!==editing.id));
+  d.hidden=!hit;d.innerHTML=hit?`This number is already on ${esc(hit.name)}’s lead. <a href="lead.html?id=${hit.id}">Open that lead</a>`:'';
+});
+
+// Required choices clear their error once picked; optional choices can be cleared by tapping again.
+let lastDown=null;
+f.addEventListener('pointerdown',e=>{const i=e.target.closest('label')?.querySelector('input[name=type],input[name=purpose]');lastDown=i&&i.checked?i:null});
+f.addEventListener('click',e=>{const i=e.target.closest('label')?.querySelector('input[name=type],input[name=purpose]');if(i&&i===lastDown){i.checked=false;dirty=true;$('status').textContent='Unsaved changes'}lastDown=null});
+let dirty=false;
+f.addEventListener('input',()=>{dirty=true;$('status').textContent='Unsaved changes'});
+f.addEventListener('change',()=>{dirty=true;$('status').textContent='Unsaved changes'});
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
+f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const bad=Object.keys(checks).filter(id=>!check(id));
+  if(bad.length){
+    $('alertText').textContent=bad.length===1?'One field needs fixing before you can save.':`${bad.length} fields need fixing before you can save.`;
+    $('alert').hidden=false;target(bad[0]).focus();return;
+  }
+  $('alert').hidden=true;
+  const b=$('save');b.disabled=true;b.innerHTML='<span class="spin" aria-hidden="true"></span>Saving';
+  await new Promise(r=>setTimeout(r,600));dirty=false;
+  location.href=editing?`lead.html?id=${editing.id}`:'leads.html';
+});
+
+const root=document.documentElement;
+function setTheme(t){root.dataset.theme=t;$('theme').textContent=t==='dark'?'Light':'Dark';$('theme').setAttribute('aria-label',`Switch to ${t==='dark'?'light':'dark'} theme`)}
+let saved=params.get('theme');try{saved=saved||localStorage.getItem('theme')}catch{}
+setTheme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('theme').addEventListener('click',()=>{const t=root.dataset.theme==='dark'?'light':'dark',go=()=>setTheme(t);
+  document.startViewTransition&&!reduce()?document.startViewTransition(go):go();try{localStorage.setItem('theme',t)}catch{}});
+</script>
+</body>
+</html>

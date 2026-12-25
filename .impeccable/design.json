@@ -1,0 +1,550 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-24T21:28:55+00:00",
+  "title": "Design System: Pruvia CRM",
+  "extensions": {
+    "colorMeta": {
+      "concrete-ground": {
+        "role": "neutral",
+        "displayName": "Concrete Ground",
+        "canonical": "#D9D2C4",
+        "tonalRamp": [
+          "#2D2820",
+          "#514734",
+          "#73654A",
+          "#958360",
+          "#AFA083",
+          "#C7BDA8",
+          "#DFD9CD",
+          "#F4F3F0"
+        ]
+      },
+      "chalk-surface": {
+        "role": "neutral",
+        "displayName": "Chalk Surface",
+        "canonical": "#F2EEE4",
+        "tonalRamp": [
+          "#312B1C",
+          "#5A4C2B",
+          "#7F6D3D",
+          "#A58D50",
+          "#BDA875",
+          "#D1C29F",
+          "#E4DCC8",
+          "#F6F4EF"
+        ]
+      },
+      "survey-ink": {
+        "role": "neutral",
+        "displayName": "Survey Ink",
+        "canonical": "#1C1A16",
+        "tonalRamp": [
+          "#2A2723",
+          "#4A453A",
+          "#6A6253",
+          "#897F6C",
+          "#A59D8D",
+          "#C0BAAF",
+          "#DBD8D1",
+          "#F3F3F1"
+        ]
+      },
+      "dust-muted": {
+        "role": "neutral",
+        "displayName": "Dust Muted",
+        "canonical": "#554E42",
+        "tonalRamp": [
+          "#2A2722",
+          "#4B443A",
+          "#6A6152",
+          "#8A7E6B",
+          "#A69C8C",
+          "#C1BAAF",
+          "#DBD8D1",
+          "#F4F3F1"
+        ]
+      },
+      "ruled-line": {
+        "role": "neutral",
+        "displayName": "Ruled Line",
+        "canonical": "#C9C1B0",
+        "tonalRamp": [
+          "#2C2820",
+          "#4F4736",
+          "#70654D",
+          "#918363",
+          "#ACA086",
+          "#C5BCAA",
+          "#DED9CF",
+          "#F4F3F0"
+        ]
+      },
+      "control-edge": {
+        "role": "neutral",
+        "displayName": "Control Edge",
+        "canonical": "#746B58",
+        "tonalRamp": [
+          "#2A2822",
+          "#4B4639",
+          "#6B6351",
+          "#8B806A",
+          "#A79E8B",
+          "#C1BBAE",
+          "#DCD8D1",
+          "#F4F3F1"
+        ]
+      },
+      "action-blue": {
+        "role": "primary",
+        "displayName": "Action Blue",
+        "canonical": "#0A6BAA",
+        "tonalRamp": [
+          "#0B2C41",
+          "#074F7D",
+          "#0A70B2",
+          "#0E92E7",
+          "#3EACF4",
+          "#78C5F7",
+          "#B2DEFA",
+          "#E9F4FB"
+        ]
+      },
+      "on-action": {
+        "role": "primary",
+        "displayName": "On Action",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5E5E5E",
+          "#7A7A7A",
+          "#999999",
+          "#B8B8B8",
+          "#D6D6D6",
+          "#F2F2F2"
+        ]
+      },
+      "tape-pink-hot": {
+        "role": "tertiary",
+        "displayName": "Tape Pink Hot",
+        "canonical": "#B81F6A",
+        "tonalRamp": [
+          "#3C1026",
+          "#711341",
+          "#A11B5D",
+          "#D22379",
+          "#E25098",
+          "#EA85B7",
+          "#F3B9D6",
+          "#FAEBF2"
+        ]
+      },
+      "tape-orange-warm": {
+        "role": "tertiary",
+        "displayName": "Tape Orange Warm",
+        "canonical": "#AD430B",
+        "tonalRamp": [
+          "#411E0B",
+          "#7D3008",
+          "#B1450B",
+          "#E6590F",
+          "#F37D3F",
+          "#F6A479",
+          "#FACBB2",
+          "#FBEFE9"
+        ]
+      },
+      "tape-blue-cold": {
+        "role": "tertiary",
+        "displayName": "Tape Blue Cold",
+        "canonical": "#2F5A86",
+        "tonalRamp": [
+          "#182635",
+          "#224262",
+          "#315E8C",
+          "#407AB5",
+          "#6898CA",
+          "#95B7DA",
+          "#C3D6EA",
+          "#EDF2F7"
+        ]
+      },
+      "lime-pin": {
+        "role": "secondary",
+        "displayName": "Lime Pin",
+        "canonical": "#A8C020",
+        "tonalRamp": [
+          "#363C10",
+          "#637213",
+          "#8EA21B",
+          "#B8D223",
+          "#CCE250",
+          "#DBEB85",
+          "#EBF3B9",
+          "#F7FAEB"
+        ]
+      },
+      "night-ground": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "canonical": "#14120F",
+        "tonalRamp": [
+          "#2B2722",
+          "#4C4439",
+          "#6C6151",
+          "#8C7E69",
+          "#A89C8A",
+          "#C2BAAD",
+          "#DCD7D0",
+          "#F4F3F1"
+        ]
+      },
+      "night-surface": {
+        "role": "neutral",
+        "displayName": "Night Surface",
+        "canonical": "#1F1C17",
+        "tonalRamp": [
+          "#2B2722",
+          "#4C4538",
+          "#6C6250",
+          "#8D7F68",
+          "#A89D8A",
+          "#C2BAAD",
+          "#DCD8D0",
+          "#F4F3F1"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#F2EEE4",
+        "tonalRamp": [
+          "#312B1C",
+          "#5A4C2B",
+          "#7F6D3D",
+          "#A58D50",
+          "#BDA875",
+          "#D1C29F",
+          "#E4DCC8",
+          "#F6F4EF"
+        ]
+      },
+      "night-muted": {
+        "role": "neutral",
+        "displayName": "Night Muted",
+        "canonical": "#A59B8B",
+        "tonalRamp": [
+          "#2A2722",
+          "#4B443A",
+          "#6A6152",
+          "#8A7E6B",
+          "#A69C8C",
+          "#C1BAAF",
+          "#DBD7D1",
+          "#F4F3F1"
+        ]
+      },
+      "night-line": {
+        "role": "neutral",
+        "displayName": "Night Line",
+        "canonical": "#38332A",
+        "tonalRamp": [
+          "#2B2722",
+          "#4C4539",
+          "#6C6251",
+          "#8C7F69",
+          "#A89D8A",
+          "#C2BBAD",
+          "#DCD8D0",
+          "#F4F3F1"
+        ]
+      },
+      "night-control-edge": {
+        "role": "neutral",
+        "displayName": "Night Control Edge",
+        "canonical": "#7A7262",
+        "tonalRamp": [
+          "#2A2723",
+          "#4A453B",
+          "#696254",
+          "#887F6D",
+          "#A49D8E",
+          "#BFBAB0",
+          "#DBD8D2",
+          "#F3F3F1"
+        ]
+      },
+      "night-action-blue": {
+        "role": "primary",
+        "displayName": "Night Action Blue",
+        "canonical": "#0C93E7",
+        "tonalRamp": [
+          "#0B2D42",
+          "#07507E",
+          "#0972B3",
+          "#0C94E9",
+          "#3DAEF5",
+          "#77C7F8",
+          "#B1DFFB",
+          "#E9F4FB"
+        ]
+      },
+      "night-on-action": {
+        "role": "primary",
+        "displayName": "Night On Action",
+        "canonical": "#06121C",
+        "tonalRamp": [
+          "#12283A",
+          "#17466D",
+          "#21649B",
+          "#2B82CA",
+          "#579FDB",
+          "#89BCE6",
+          "#BCD9F1",
+          "#ECF3F9"
+        ]
+      },
+      "night-hot": {
+        "role": "tertiary",
+        "displayName": "Night Hot",
+        "canonical": "#FF62AE",
+        "tonalRamp": [
+          "#450825",
+          "#850040",
+          "#BD005B",
+          "#F50077",
+          "#FF3396",
+          "#FF70B5",
+          "#FFADD5",
+          "#FCE8F2"
+        ]
+      },
+      "night-warm": {
+        "role": "tertiary",
+        "displayName": "Night Warm",
+        "canonical": "#FF8A45",
+        "tonalRamp": [
+          "#451E08",
+          "#853100",
+          "#BD4600",
+          "#F55B00",
+          "#FF7F33",
+          "#FFA570",
+          "#FFCCAD",
+          "#FCF0E8"
+        ]
+      },
+      "night-cold": {
+        "role": "tertiary",
+        "displayName": "Night Cold",
+        "canonical": "#7FB4E4",
+        "tonalRamp": [
+          "#12273A",
+          "#17446E",
+          "#21619C",
+          "#2B7ECA",
+          "#579CDB",
+          "#89BAE6",
+          "#BCD8F1",
+          "#ECF3F9"
+        ]
+      },
+      "night-lime-pin": {
+        "role": "secondary",
+        "displayName": "Night Lime Pin",
+        "canonical": "#C7E63B",
+        "tonalRamp": [
+          "#353E0F",
+          "#63760F",
+          "#8DA715",
+          "#B7D91C",
+          "#CBE84A",
+          "#DBEF80",
+          "#EAF6B7",
+          "#F7FAEA"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "stage-numeral": {
+        "displayName": "Stage Numeral",
+        "purpose": "Stage counts on the pipeline rail."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page title."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Summary counts."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "PRUVIA wordmark."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel and dialog headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Rows and controls."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Row metadata and hints."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Stage names and notes."
+      }
+    },
+    "shadows": [
+      {
+        "name": "nav-current",
+        "value": "inset 0 -2px var(--action)",
+        "purpose": "Current nav item; inset 0 2px on the phone bottom bar."
+      }
+    ],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "columns",
+        "value": "900px"
+      },
+      {
+        "name": "phone",
+        "value": "760px"
+      },
+      {
+        "name": "narrow",
+        "value": "480px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "description": "Secondary and cancel actions.",
+      "html": "<button class=\"ds-btn\">Cancel</button>",
+      "css": ".ds-btn{font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink, #1C1A16);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--control, #746B58);border-radius:8px;background:none;font-weight:500;cursor:pointer;text-decoration:none}.ds-btn:hover{border-color:var(--ink, #1C1A16)}.ds-btn:focus-visible{outline:2px solid var(--action, #0A6BAA);outline-offset:2px}",
+      "refersTo": "button"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "description": "The main action: add or save.",
+      "html": "<button class=\"ds-btn ds-primary\">Add lead</button>",
+      "css": ".ds-btn{font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink, #1C1A16);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--control, #746B58);border-radius:8px;background:none;font-weight:500;cursor:pointer;text-decoration:none}.ds-btn:hover{border-color:var(--ink, #1C1A16)}.ds-btn:focus-visible{outline:2px solid var(--action, #0A6BAA);outline-offset:2px}.ds-primary{background:var(--action, #0A6BAA);border-color:var(--action, #0A6BAA);color:var(--onaction, #FFFFFF);font-weight:600}.ds-primary:hover{border-color:var(--ink, #1C1A16)}",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "WhatsApp Button",
+      "kind": "button",
+      "description": "Message a lead; filled like primary on overdue rows.",
+      "html": "<a class=\"ds-btn ds-wa\" href=\"#\">WhatsApp</a>",
+      "css": ".ds-btn{font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink, #1C1A16);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--control, #746B58);border-radius:8px;background:none;font-weight:500;cursor:pointer;text-decoration:none}.ds-btn:hover{border-color:var(--ink, #1C1A16)}.ds-btn:focus-visible{outline:2px solid var(--action, #0A6BAA);outline-offset:2px}.ds-wa{border-color:var(--action, #0A6BAA);color:var(--action, #0A6BAA);font-weight:600}.ds-wa:hover{border-color:var(--ink, #1C1A16)}",
+      "refersTo": "button-whatsapp"
+    },
+    {
+      "name": "Lead Row",
+      "kind": "custom",
+      "description": "Name, temperature, project and qualification with one action.",
+      "html": "<div class=\"ds-row\"><div><strong>Sana Tariq</strong><span class=\"ds-temp\"><svg width=\"14\" height=\"18\" viewBox=\"0 0 14 18\" aria-hidden=\"true\"><path d=\"M1.5 1v16\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M2 2l11 4-11 4z\" fill=\"currentColor\"/></svg>Hot</span><div class=\"ds-meta\"><span class=\"ds-tag\">Double A Avenue</span><span>Qualified</span><span>Visit done</span></div></div></div>",
+      "css": ".ds-row{font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink, #1C1A16);padding:12px 0;border-top:1px solid var(--line, #C9C1B0)}.ds-temp{display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-weight:600;font-size:13px;color:var(--hot, #B81F6A)}.ds-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--muted, #554E42)}.ds-tag{border:1px solid var(--line, #C9C1B0);border-radius:5px;padding:0 6px;color:var(--ink, #1C1A16)}"
+    },
+    {
+      "name": "Stage Tick",
+      "kind": "custom",
+      "description": "One pipeline stage, shown selected with the lime pin.",
+      "html": "<button class=\"ds-tick\" aria-pressed=\"true\"><svg width=\"14\" height=\"12\" viewBox=\"0 0 14 12\" aria-hidden=\"true\"><path d=\"M1 1h12L7 11z\" fill=\"var(--pin, #A8C020)\" stroke=\"var(--ink, #1C1A16)\" stroke-linejoin=\"round\"/></svg><b>9</b><i></i><small>Visit scheduled</small></button>",
+      "css": ".ds-tick{font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink, #1C1A16);display:flex;flex-direction:column;align-items:center;width:120px;padding:4px 0 8px;border:0;border-radius:6px;background:none;cursor:pointer}.ds-tick:hover,.ds-tick[aria-pressed=true]{background:var(--ground, #D9D2C4)}.ds-tick:focus-visible{outline:2px solid var(--action, #0A6BAA);outline-offset:2px}.ds-tick b{font:600 40px/1.1 'Oswald',sans-serif}.ds-tick i{align-self:stretch;height:22px;margin:4px 0;border-bottom:2px solid var(--ink, #1C1A16);background:repeating-linear-gradient(90deg,var(--ink, #1C1A16) 0 1px,transparent 1px 10%) bottom/100% 7px no-repeat,linear-gradient(var(--ink, #1C1A16),var(--ink, #1C1A16)) center bottom/2px 22px no-repeat}.ds-tick small{font-size:12px;font-weight:600}",
+      "refersTo": "stage-tick"
+    },
+    {
+      "name": "Overdue Time",
+      "kind": "custom",
+      "description": "Overdue marker: clock plus ink weight, no colour.",
+      "html": "<span class=\"ds-late\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 14 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><circle cx=\"7\" cy=\"7\" r=\"5.8\"/><path d=\"M7 3.8V7l2.2 1.5\"/></svg>2 h overdue</span>",
+      "css": ".ds-late{font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink, #1C1A16);display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:13px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "description": "Labelled field.",
+      "html": "<label class=\"ds-label\">Name<input class=\"ds-input\"></label>",
+      "css": ".ds-label{font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink, #1C1A16);display:flex;flex-direction:column;gap:4px;font-weight:500}.ds-input{font:inherit;color:inherit;min-height:44px;padding:0 12px;background:var(--ground, #D9D2C4);border:1px solid var(--control, #746B58);border-radius:8px;caret-color:var(--action, #0A6BAA)}.ds-input:focus-visible{outline:2px solid var(--action, #0A6BAA);outline-offset:2px}",
+      "refersTo": "input"
+    },
+    {
+      "name": "Top Navigation",
+      "kind": "nav",
+      "description": "Current page carries the blue inset line.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Dashboard</a><span>Leads</span><span>Follow-ups</span></nav>",
+      "css": ".ds-nav{font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink, #1C1A16);display:flex;gap:4px}.ds-nav a,.ds-nav span{padding:10px 12px;color:var(--muted, #554E42);text-decoration:none}.ds-nav a{color:var(--ink, #1C1A16);font-weight:600;box-shadow:inset 0 -2px var(--action, #0A6BAA)}.ds-nav a:focus-visible{outline:2px solid var(--action, #0A6BAA);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Flag Line",
+    "overview": "The interface reads like a staked-out building plot: concrete ground by day, floodlit charcoal by night, with flagging tape marking what matters. The pipeline is a measured tape, not a chart. Stage counts are large condensed numerals standing on tick marks and ruled baselines, so totals read in under a second.\n\nIt is built to be operated, by agents on phones in the field and managers at a desk. It is flat, dense enough to scan, and every control is at least 44px tall. It refuses the white-card SaaS dashboard.\n\nThe world is seed `06409c8f19910b28` (site-boundary flagging tape and tape measure). The reference build is `design/dashboard.html`; the remaining screens follow these rules.",
+    "keyCharacteristics": [
+      "Warm concrete and chalk neutrals, with a charcoal night theme of equal standing",
+      "Pink, orange and blue flags that only ever mean lead temperature",
+      "Condensed Oswald numerals over IBM Plex Sans, tabular figures everywhere",
+      "Flat surfaces separated by tone and 1px rules",
+      "Every lead row carries temperature, project and qualification"
+    ],
+    "rules": [
+      {
+        "name": "The Tape Colour Rule",
+        "body": "Pink, orange and blue flag colours mean lead temperature and nothing else: never status, urgency, category, chart series or decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Overdue Rule",
+        "body": "Overdue is shown by ink weight (600) plus the clock icon, never by a colour. On an overdue row the WhatsApp button also becomes filled Action Blue, because it is the action to take.",
+        "section": "colors"
+      },
+      {
+        "name": "The Blue Acts Rule",
+        "body": "Action Blue marks what the user can do, plus focus and current location. It never describes a lead.",
+        "section": "colors"
+      },
+      {
+        "name": "The Focus Pin Rule",
+        "body": "The lime pin sits over exactly one stage, the one whose leads are listed.",
+        "section": "colors"
+      },
+      {
+        "name": "The Numeral Rule",
+        "body": "Oswald is for counts, the page title and the wordmark. Everything read as a sentence or pressed as a control is IBM Plex Sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Ground Rule",
+        "body": "Separate with tone or a ruled line, never with a cast shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do show temperature, project and qualification on every lead row, on every screen.",
+      "Do pair each temperature colour with its flag and word.",
+      "Do mark overdue with the clock icon and 600 ink text.",
+      "Do keep touch targets at 44px or more.",
+      "Do design and check both light and dark."
+    ],
+    "donts": [
+      "Don't use pink, orange or blue flag colours for anything but lead temperature.",
+      "Don't colour overdue text.",
+      "Don't build white-card SaaS dashboard grids; figures sit on the ground and the pipeline is a tape, not a chart.",
+      "Don't add drop shadows.",
+      "Don't use lime for buttons, status or temperature."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "2ea27e526e4bc84b9ad4230d0c6576e8cc5cbc8c39b4a135647f7ecd601cd35a"
+  }
+}

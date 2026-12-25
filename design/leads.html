@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruvia CRM — Leads</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Oswald:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light;--ground:#D9D2C4;--surface:#F2EEE4;--ink:#1C1A16;--muted:#554E42;--line:#C9C1B0;--action:#0A6BAA;--onaction:#fff;--hot:#B81F6A;--warm:#AD430B;--cold:#2F5A86;--pin:#A8C020;--control:#746B58;--ease:cubic-bezier(.16,1,.3,1)}
+:root[data-theme=dark]{color-scheme:dark;--ground:#14120F;--surface:#1F1C17;--ink:#F2EEE4;--muted:#A59B8B;--line:#38332A;--action:#0C93E7;--onaction:#06121C;--hot:#FF62AE;--warm:#FF8A45;--cold:#7FB4E4;--pin:#C7E63B;--control:#7A7262}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ground);color:var(--ink);font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+::selection{background:var(--pin);color:#14120F}
+:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+button,input,select{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:1px solid var(--control);background:none;border-radius:8px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:500;white-space:nowrap;transition:border-color .15s,background-color .15s,color .15s,transform .1s}
+button:hover,.btn:hover{border-color:var(--ink)}
+button:active,.btn:active{transform:scale(.97)}
+button[hidden],.board[hidden]{display:none}
+.primary{background:var(--action);border-color:var(--action);color:var(--onaction);font-weight:600}
+.wa{border-color:var(--action);color:var(--action);font-weight:600}
+.wa:hover{border-color:var(--ink)}
+.quiet{border-color:transparent}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+header .wrap{display:flex;align-items:center;gap:32px;min-height:72px}
+.brand{display:flex;align-items:center;gap:8px;font:600 22px 'Oswald',sans-serif;letter-spacing:.02em}
+.brand svg{color:var(--pin)}
+nav{display:flex;gap:4px;margin-right:auto}
+nav a,nav span{padding:10px 12px;color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--ink)}
+nav span[aria-disabled]{opacity:.5;cursor:not-allowed}
+nav [aria-current]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px var(--action)}
+main{display:flex;flex-direction:column;gap:16px;padding-bottom:112px}
+h1{font:600 28px/1.15 'Oswald',sans-serif}
+.titlebar{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.sub{color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--control);border-radius:8px;padding:3px;gap:2px}
+.seg button{border:0;min-height:36px;padding:0 12px;border-radius:5px;color:var(--muted)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+.field.search{flex:1 1 160px}
+.more{display:contents}
+input,select{min-height:44px;background:var(--surface);border:1px solid var(--control);border-radius:8px;padding:0 12px;width:100%;caret-color:var(--action);color:var(--ink);font-size:14px}
+.filters select{width:auto;min-width:128px}
+.field input,.field select,.field button{font-size:14px}
+.temps button svg{flex:none}
+#filterToggle{display:none}
+.status{display:flex;align-items:center;gap:12px;min-height:44px;color:var(--muted)}
+.status b{color:var(--ink);font-weight:600}
+.panel{background:var(--surface);border-radius:12px;padding:8px 20px 4px}
+.temp{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:13px}
+.hot{color:var(--hot)}.warm{color:var(--warm)}.cold{color:var(--cold)}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 6px;color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;color:var(--muted);font-size:13px}
+.name{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.name strong{font-weight:600}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:500;color:var(--muted);padding:8px 8px}
+th button{border:0;min-height:36px;padding:0 4px;margin-left:-4px;color:inherit;font-weight:inherit}
+th button:hover{color:var(--ink)}
+th[aria-sort] button{color:var(--ink);font-weight:600}
+th svg{opacity:0;transition:transform .2s var(--ease),opacity .15s}
+th[aria-sort] svg{opacity:1}
+th[aria-sort=descending] svg{transform:rotate(180deg)}
+td{padding:12px 8px;border-top:1px solid var(--line);vertical-align:middle}
+tbody tr{transition:background-color .15s}
+tbody tr:hover,tbody tr.sel{background:var(--ground)}
+.c-sel{width:44px;padding-left:0}
+.c-act{text-align:right;padding-right:0}
+.check{display:flex;align-items:center;justify-content:center;width:44px;height:44px;cursor:pointer}
+.check input{width:18px;height:18px;min-height:0;accent-color:var(--action);cursor:pointer}
+.stage{display:inline-flex;align-items:center;gap:6px}
+.stage i{width:2px;height:14px;background:var(--ink)}
+.empty{color:var(--muted);padding:32px 0;text-align:center}
+.empty .btn,.empty button{margin-top:12px}
+.board{display:grid;grid-template-columns:repeat(6,minmax(196px,1fr));gap:12px;overflow-x:auto;margin-right:calc(50% - 50vw);padding:0 24px 12px 0;scroll-snap-type:x proximity}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0;scroll-snap-align:start}
+.col-head{padding:0 4px}
+.col-head div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.col-head h2{font-size:13px;font-weight:600}
+.col-head b{font:600 30px/1.1 'Oswald',sans-serif}
+.col:not(:last-child) .col-head i{margin-right:-12px}
+.col-head i{display:block;height:10px;margin-top:4px;border-bottom:2px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 10%) bottom/100% 7px no-repeat}
+.drop{display:flex;flex-direction:column;gap:8px;min-height:140px;border-radius:14px;padding:4px;transition:background-color .15s,outline-color .15s;outline:2px dashed transparent;outline-offset:-2px}
+.drop.over{background:var(--surface);outline-color:var(--ink)}
+.drop .none{color:var(--muted);font-size:13px;padding:16px 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;cursor:grab}
+.card:hover{border-color:var(--control)}
+.card.dragging{opacity:.35}
+.card .phone{color:var(--muted);font-size:13px}
+.foot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;margin-top:6px}
+.foot .wa{padding:0 8px}
+.foot select{padding:0 6px}
+.foot .visit{grid-column:1/-1}
+.fab{position:fixed;right:24px;bottom:24px;z-index:2;min-height:48px;padding:0 18px 0 14px;border-radius:8px}
+.bulk{position:fixed;left:50%;bottom:24px;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:12px;background:var(--ink);color:var(--surface);transform:translateX(-50%);transition:opacity .18s,transform .18s var(--ease)}
+.bulk[hidden]{display:flex;opacity:0;transform:translate(-50%,12px);visibility:hidden;pointer-events:none;transition:opacity .15s,transform .15s,visibility 0s .15s}
+.bulk b{font-weight:600;margin-right:8px;white-space:nowrap}
+.bulk select{width:auto;background:var(--surface);color:var(--ink);border-color:var(--surface)}
+.bulk button{border-color:var(--surface);color:var(--surface)}
+.bulk .primary{background:var(--surface);color:var(--ink)}
+body.bulking .fab{opacity:0;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:88px;z-index:4;display:flex;align-items:center;gap:16px;padding:6px 6px 6px 16px;border-radius:12px;background:var(--ink);color:var(--surface);transform:translateX(-50%);transition:opacity .15s,transform .15s;max-width:calc(100% - 28px)}
+.toast[hidden]{display:flex;opacity:0;transform:translate(-50%,8px);visibility:hidden;pointer-events:none;transition:opacity .15s,transform .15s,visibility 0s .15s}
+.toast button{border-color:transparent;color:var(--surface);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.toast button:hover{border-color:var(--surface)}
+.enter{animation:enter .26s var(--ease) backwards}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.note{color:var(--muted);font-size:12px}
+dialog{margin:auto;width:min(440px,calc(100% - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px}
+dialog[open]{animation:enter .22s var(--ease)}
+dialog::backdrop{background:rgba(10,9,7,.6)}
+dialog form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+dialog h2{grid-column:1/-1;font-size:15px;font-weight:600}
+dialog label{display:flex;flex-direction:column;gap:4px;font-weight:500}
+dialog label.wide,.actions{grid-column:1/-1}
+dialog input,dialog select{background:var(--ground)}
+.actions{display:flex;justify-content:flex-end;gap:8px}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+@media (max-width:760px){
+  .wrap{padding:0 14px}
+  header .wrap{gap:8px;justify-content:space-between}
+  nav{position:fixed;inset:auto 0 0 0;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);gap:0;z-index:2;padding-bottom:env(safe-area-inset-bottom)}
+  nav a,nav span{font-size:11px;text-align:center;padding:16px 0}
+  nav [aria-current]{box-shadow:inset 0 2px var(--action)}
+  main{padding-bottom:160px}
+  #filterToggle{display:inline-flex}
+  .filters{gap:8px}
+  .field.search{flex-basis:0}
+  .more{display:none}
+  .filters.open .more{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+  .more .field{flex:1 1 140px}
+  .filters select{width:100%;min-width:0}
+  .temps{flex:1 1 100%}
+  .temps button{flex:1}
+  .panel{padding:0 12px}
+  thead{display:none}
+  table,tbody,td{display:block}
+  tbody tr{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;padding:12px 0 12px 44px;border-top:1px solid var(--line);position:relative}
+  tbody tr:first-child{border-top:0}
+  td{border:0;padding:0}
+  .c-sel{position:absolute;left:0;top:6px}
+  .c-lead{flex:1 1 0;min-width:0}
+  .c-act{order:0}
+  .c-proj{flex:1 1 100%;order:1;margin-top:4px}
+  .c-stage,.c-src,.c-agent,.c-last{order:2;margin-top:4px;color:var(--muted);font-size:13px}
+  .c-src{display:none}
+  .c-agent::before{content:attr(data-label) ' '}
+  .stage i{display:none}
+  .board{grid-template-columns:repeat(6,calc(100vw - 56px));width:auto;margin-inline:-14px;padding-inline:14px;scroll-padding-inline:14px;scroll-snap-type:x mandatory}
+  .fab{right:14px;bottom:calc(72px + env(safe-area-inset-bottom))}
+  .bulk{bottom:calc(72px + env(safe-area-inset-bottom));width:calc(100% - 28px);flex-wrap:wrap}
+  .toast{bottom:calc(132px + env(safe-area-inset-bottom))}
+  dialog form{grid-template-columns:1fr}
+}
+@media (min-width:761px){.navmore{display:none}}
+@media (prefers-reduced-motion:reduce){
+  .enter,dialog[open]{animation:fade .12s backwards}
+  .enter{animation-delay:0s!important}
+  button:active,.btn:active{transform:none}
+  th svg{transition:none}
+  .toast,.toast[hidden],.bulk,.bulk[hidden]{transform:translateX(-50%)}
+  @keyframes fade{from{opacity:0}}
+}
+.lname{color:inherit;text-decoration:none;text-underline-offset:3px}
+.lname:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg width="16" height="22" viewBox="0 0 16 22" aria-hidden="true"><path d="M2 1v20" stroke="var(--ink)" stroke-width="2"/><path d="M3 2l12 4-12 4z" fill="currentColor" stroke="var(--ink)" stroke-linejoin="round"/></svg>
+      PRUVIA
+    </div>
+    <nav aria-label="Main">
+      <a href="dashboard.html">Dashboard</a><a href="leads.html" aria-current="page">Leads</a><a href="followups.html">Follow-ups</a><a href="meetings.html">Meetings</a><span class="navmore" aria-disabled="true">More</span>
+    </nav>
+    <button id="theme" type="button">Dark</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="titlebar">
+    <div><h1>Leads</h1><p class="sub">Scheme 33 branch</p></div>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" data-view="list" aria-pressed="false">List</button>
+      <button type="button" data-view="board" aria-pressed="false">Board</button>
+    </div>
+  </div>
+
+  <form class="filters" id="filters" role="search" aria-label="Filter leads" onsubmit="return false">
+    <label class="field search">Search<input type="search" id="q" placeholder="Name or phone" autocomplete="off"></label>
+    <button type="button" id="filterToggle" aria-expanded="false" aria-controls="moreFilters">Filters</button>
+    <div class="more" id="moreFilters">
+      <label class="field">Stage<select id="fStage"><option value="">All stages</option></select></label>
+      <label class="field">Project<select id="fProject"><option value="">All projects</option></select></label>
+      <label class="field">Source<select id="fSource"><option value="">All sources</option></select></label>
+      <label class="field">Qualification<select id="fQual"><option value="">Any</option><option value="1">Qualified</option><option value="0">Non-qualified</option></select></label>
+      <div class="field temps"><span id="tempLabel">Temperature</span><div class="seg" role="group" aria-labelledby="tempLabel" id="fTemp"></div></div>
+    </div>
+  </form>
+
+  <div class="status" aria-live="polite"><span id="count"></span><button type="button" class="quiet" id="clear" hidden>Clear filters</button></div>
+
+  <section class="panel" id="listView" aria-label="Lead list">
+    <table>
+      <thead><tr>
+        <th class="c-sel"><label class="check"><input type="checkbox" id="all"><span class="vh">Select all shown leads</span></label></th>
+        <th data-sort="name"><button type="button">Lead <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 6.5L5 3.5 8 6.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></th>
+        <th>Project</th>
+        <th data-sort="stage"><button type="button">Stage <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 6.5L5 3.5 8 6.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></th>
+        <th>Source</th>
+        <th>Agent</th>
+        <th data-sort="mins"><button type="button">Last activity <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 6.5L5 3.5 8 6.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></th>
+        <th class="c-act"><span class="vh">Message</span></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+
+  <section class="board" id="boardView" aria-label="Lead board" hidden></section>
+
+  <p class="note">Sample data for design review. No real leads or phone numbers.</p>
+</main>
+
+<button type="button" class="primary fab" id="add"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Add lead</button>
+
+<div class="bulk" id="bulk" hidden role="region" aria-label="Bulk actions">
+  <b id="bulkCount"></b>
+  <label class="vh" for="bulkStage">Move selected leads to stage</label>
+  <select id="bulkStage"></select>
+  <button type="button" class="primary" id="bulkMove">Move</button>
+  <button type="button" id="bulkClear">Cancel</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><button type="button" id="undo">Undo</button></div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form method="dialog" id="form">
+    <h2 id="dlgTitle">Add lead</h2>
+    <label class="wide">Name<input name="name" required maxlength="60" autocomplete="off"></label>
+    <label>Phone<input name="phone" type="tel" inputmode="tel" maxlength="16" placeholder="0300 1234567" autocomplete="off"></label>
+    <label>Project<select name="project" id="dProject"></select></label>
+    <label>Source<select name="source" id="dSource"></select></label>
+    <label>Agent<select name="agent" id="dAgent"></select></label>
+    <label>Qualification<select name="qualified"><option value="1">Qualified</option><option value="">Non-qualified</option></select></label>
+    <label>Temperature<select name="temp"><option value="warm">Warm</option><option value="hot">Hot</option><option value="cold">Cold</option></select></label>
+    <div class="actions"><a class="btn" href="lead-form.html" style="margin-right:auto;border-color:transparent;color:var(--action)">Full form</a><button value="cancel" formnovalidate>Cancel</button><button value="save" class="primary">Save lead</button></div>
+  </form>
+</dialog>
+
+<script>
+const STAGES=['New','Contacted','Interested','Visit scheduled','Negotiation','Closed'];
+const PROJECTS=['Chapal Courtyard 3','Arabian Park View','Double A Avenue'];
+const SOURCES=['Meta ad','WhatsApp','Referral','Walk-in'];
+const AGENTS=['Kamran','Zainab','Usman','Mehwish'];
+const TEMPS=['hot','warm','cold'];
+const P={c:0,a:1,d:2};
+// id, name, phone, project, stage, temp, qualified, visited, source, agent, minutes since last activity
+const leads=[
+ [1,'Ayesha Khan','0300 555 0142','c',2,'warm',1,0,'Meta ad','Kamran',12],
+ [2,'Bilal Ahmed','0321 555 0187','a',3,'warm',1,1,'WhatsApp','Zainab',40],
+ [3,'Hina Raza','0333 555 0119','d',3,'warm',1,0,'Referral','Kamran',95],
+ [4,'Sana Tariq','0345 555 0163','d',4,'hot',1,1,'Meta ad','Usman',130],
+ [5,'Omar Siddiqui','0301 555 0128','c',1,'cold',0,0,'Meta ad','Mehwish',220],
+ [6,'Farhan Ali','0312 555 0171','a',0,'cold',0,0,'WhatsApp','Zainab',25],
+ [7,'Nadia Sheikh','0300 555 0195','c',5,'hot',1,1,'Walk-in','Usman',2880],
+ [8,'Imran Qureshi','0322 555 0134','d',0,'warm',0,0,'Meta ad','Kamran',8],
+ [9,'Rabia Hassan','0334 555 0156','c',1,'warm',1,0,'Referral','Mehwish',300],
+ [10,'Danish Malik','0302 555 0177','a',2,'hot',1,0,'Meta ad','Usman',60],
+ [11,'Mahnoor Iqbal','0315 555 0102','c',0,'cold',0,0,'Meta ad','Zainab',15],
+ [12,'Asad Butt','0346 555 0149','d',2,'warm',1,0,'WhatsApp','Kamran',480],
+ [13,'Zara Ahmed','0300 555 0181','a',3,'hot',1,0,'Meta ad','Mehwish',70],
+ [14,'Kashif Mirza','0323 555 0124','c',1,'cold',0,0,'Walk-in','Usman',1500],
+ [15,'Sobia Nawaz','0333 555 0166','d',4,'hot',1,1,'Referral','Zainab',200],
+ [16,'Waqar Hussain','0301 555 0138','a',0,'warm',1,0,'Meta ad','Kamran',5],
+ [17,'Fatima Zaidi','0312 555 0193','c',2,'warm',1,0,'WhatsApp','Mehwish',150],
+ [18,'Usama Rehman','0345 555 0115','d',1,'cold',0,0,'Meta ad','Usman',4320],
+ [19,'Amna Siddiqui','0321 555 0159','a',5,'hot',1,1,'Referral','Zainab',10080],
+ [20,'Hamza Sheikh','0334 555 0172','c',3,'warm',1,0,'Meta ad','Kamran',35],
+ [21,'Mariam Javed','0302 555 0145','d',0,'cold',0,0,'WhatsApp','Mehwish',50],
+ [22,'Saad Akhtar','0315 555 0188','a',1,'warm',1,0,'Meta ad','Usman',600],
+ [23,'Iqra Shah','0346 555 0131','c',2,'cold',0,0,'Walk-in','Zainab',1440],
+ [24,'Yasir Khan','0300 555 0107','d',4,'warm',1,1,'Meta ad','Kamran',90]
+].map(([id,name,phone,p,stage,temp,q,v,source,agent,mins])=>({id,name,phone,project:PROJECTS[P[p]],stage,temp,qualified:!!q,visited:!!v,source,agent,mins}));
+
+// A confirmed site visit makes the lead hot.
+const tempOf=l=>l.visited?'hot':l.temp;
+console.assert(tempOf({visited:true,temp:'cold'})==='hot'&&tempOf({visited:false,temp:'warm'})==='warm','visit rule');
+const ago=m=>m<60?`${m} min ago`:m<1440?`${Math.floor(m/60)} h ago`:m<2880?'Yesterday':`${Math.floor(m/1440)} days ago`;
+console.assert(ago(5)==='5 min ago'&&ago(130)==='2 h ago'&&ago(1500)==='Yesterday'&&ago(4320)==='3 days ago','ago');
+
+const $=id=>document.getElementById(id);
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const flag=c=>`<svg class="${c}" width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M1.5 1v16" stroke="currentColor" stroke-width="2"/><path d="M2 2l11 4-11 4z" fill="currentColor"/></svg>`;
+const tempMark=l=>{const t=tempOf(l);return `<span class="temp ${t}">${flag(t)}${cap(t)}</span>`};
+const qual=l=>`<span>${l.qualified?'Qualified':'Non-qualified'}</span>${l.visited?'<span>Visit done</span>':''}`;
+// wa.me and tel: need the number with country code, e.g. 0300 555 0142 -> 923005550142.
+const intl=p=>{const d=p.replace(/\D/g,'');return d?'92'+d.replace(/^0/,''):''};
+console.assert(intl('0300 555 0142')==='923005550142'&&intl('No phone yet')==='','intl');
+const wa=l=>`<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${intl(l.phone)}?text=${encodeURIComponent(`Assalam o Alaikum ${l.name}, this is Pruvia Properties about ${l.project}.`)}" aria-label="WhatsApp ${esc(l.name)}">WhatsApp</a>`;
+const opts=(list,vals=list)=>list.map((t,i)=>`<option value="${esc(vals[i])}">${esc(t)}</option>`).join('');
+
+$('fStage').innerHTML+=opts(STAGES,STAGES.map((_,i)=>i));
+$('fProject').innerHTML+=opts(PROJECTS);
+$('fSource').innerHTML+=opts(SOURCES);
+$('fTemp').innerHTML=['','hot','warm','cold'].map(t=>`<button type="button" data-temp="${t}" aria-pressed="${!t}">${t?flag(t)+cap(t):'Any'}</button>`).join('');
+$('bulkStage').innerHTML=opts(STAGES,STAGES.map((_,i)=>i));
+$('dProject').innerHTML=opts(PROJECTS);$('dSource').innerHTML=opts(SOURCES);$('dAgent').innerHTML=opts(AGENTS);
+
+const f={q:'',stage:'',project:'',source:'',qual:'',temp:''};
+let sort={key:'mins',dir:1},selected=new Set(),view;
+
+function visible(){
+  const q=f.q.trim().toLowerCase(),digits=q.replace(/\D/g,'');
+  return leads.filter(l=>(!q||l.name.toLowerCase().includes(q)||(digits&&l.phone.replace(/\D/g,'').includes(digits)))
+    &&(f.stage===''||l.stage===+f.stage)&&(!f.project||l.project===f.project)&&(!f.source||l.source===f.source)
+    &&(f.qual===''||l.qualified===(f.qual==='1'))&&(!f.temp||tempOf(l)===f.temp));
+}
+const active=()=>Object.values(f).filter(v=>v!=='').length;
+
+// Rows and cards keyed by data-id glide from where they were to where they land.
+function flip(container,mutate){
+  const before=new Map([...container.querySelectorAll('[data-id]')].map(el=>[el.dataset.id,el.getBoundingClientRect()]));
+  mutate();
+  if(reduce())return;
+  for(const el of container.querySelectorAll('[data-id]')){
+    const r=before.get(el.dataset.id);
+    if(!r){el.classList.add('enter');continue}
+    const n=el.getBoundingClientRect(),dx=r.left-n.left,dy=r.top-n.top;
+    if(!dx&&!dy)continue;
+    // A card changing column travels over its new neighbours, not under them.
+    if(dx){el.style.position='relative';el.style.zIndex=1}
+    el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:340,easing:'cubic-bezier(.16,1,.3,1)'}).onfinish=()=>{el.style.position=el.style.zIndex=''};
+  }
+}
+function tween(el,to){
+  const from=+el.textContent||0;
+  if(reduce()||from===to){el.textContent=to;return}
+  const t0=performance.now();
+  (function step(t){const p=Math.max(0,Math.min((t-t0)/320,1));el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)})(t0);
+}
+
+function renderRows(list){
+  const cmp={name:(a,b)=>a.name.localeCompare(b.name),stage:(a,b)=>a.stage-b.stage||a.mins-b.mins,mins:(a,b)=>a.mins-b.mins}[sort.key];
+  list=[...list].sort((a,b)=>cmp(a,b)*sort.dir);
+  document.querySelectorAll('th[data-sort]').forEach(th=>th.dataset.sort===sort.key?th.setAttribute('aria-sort',(sort.dir>0)!==(sort.key==='mins')?'ascending':'descending'):th.removeAttribute('aria-sort'));
+  $('rows').innerHTML=list.map(l=>`<tr data-id="${l.id}"${selected.has(l.id)?' class="sel"':''}>
+    <td class="c-sel"><label class="check"><input type="checkbox" data-sel="${l.id}"${selected.has(l.id)?' checked':''}><span class="vh">Select ${esc(l.name)}</span></label></td>
+    <td class="c-lead"><div class="name"><a class="lname" href="lead.html?id=${l.id}"><strong>${esc(l.name)}</strong></a>${tempMark(l)}</div><div class="meta">${esc(l.phone)}</div></td>
+    <td class="c-proj"><div class="meta"><span class="tag">${esc(l.project)}</span>${qual(l)}</div></td>
+    <td class="c-stage"><span class="stage"><i></i>${STAGES[l.stage]}</span></td>
+    <td class="c-src" data-label="via">${esc(l.source)}</td>
+    <td class="c-agent" data-label="Agent">${esc(l.agent)}</td>
+    <td class="c-last">${ago(l.mins)}</td>
+    <td class="c-act">${wa(l)}</td></tr>`).join('')
+    ||`<tr><td colspan="8" class="empty">No leads match these filters<br><button type="button" data-clear>Clear filters</button></td></tr>`;
+  syncAll(list);
+}
+function syncAll(list=visible()){
+  const shown=list.map(l=>l.id);
+  $('all').checked=shown.length>0&&shown.every(id=>selected.has(id));
+  $('all').indeterminate=!$('all').checked&&shown.some(id=>selected.has(id));
+}
+
+$('boardView').innerHTML=STAGES.map((s,i)=>`<div class="col"><div class="col-head"><div><h2 id="col${i}">${s}</h2><b id="n${i}">0</b></div><i></i></div>
+  <div class="drop" data-stage="${i}" role="list" aria-labelledby="col${i}"></div></div>`).join('');
+const drops=[...document.querySelectorAll('.drop')];
+function renderBoard(list){
+  drops.forEach((d,i)=>{
+    const cards=list.filter(l=>l.stage===i).sort((a,b)=>a.mins-b.mins);
+    // First paint sets counts outright; only later changes roll.
+    const n=$('n'+i);n.dataset.ready?tween(n,cards.length):(n.textContent=cards.length,n.dataset.ready=1);
+    d.innerHTML=cards.map(l=>`<article class="card" role="listitem" draggable="true" data-id="${l.id}" aria-label="${esc(l.name)}, ${tempOf(l)}, ${esc(l.project)}">
+      <div class="name"><a class="lname" href="lead.html?id=${l.id}"><strong>${esc(l.name)}</strong></a>${tempMark(l)}</div>
+      <div class="phone">${esc(l.phone)}</div>
+      <div class="meta"><span class="tag">${esc(l.project)}</span>${qual(l)}</div>
+      <div class="foot">${wa(l)}<select data-move="${l.id}" aria-label="Move ${esc(l.name)} to stage"><option value="" selected disabled>Move</option>${STAGES.map((s,j)=>j===i?'':`<option value="${j}">${s}</option>`).join('')}</select>
+      ${i===3&&!l.visited?`<button type="button" class="visit" data-visit="${l.id}">Mark visit done</button>`:''}</div></article>`).join('')
+      ||'<p class="none">No leads here. Drag one in.</p>';
+  });
+}
+
+function render(){
+  const list=visible(),n=active();
+  $('count').innerHTML=list.length===leads.length?`<b>${leads.length}</b> leads`:`Showing <b>${list.length}</b> of ${leads.length} leads`;
+  $('clear').hidden=!n;
+  $('filterToggle').textContent=n?`Filters (${n})`:'Filters';
+  view==='list'?renderRows(list):renderBoard(list);
+}
+function rerender(){const c=view==='list'?$('rows'):$('boardView');flip(c,render)}
+
+function setView(v,animate){
+  const go=()=>{view=v;$('listView').hidden=v!=='list';$('boardView').hidden=v!=='board';
+    document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
+    selected.clear();updateBulk();render()};
+  animate&&document.startViewTransition&&!reduce()?document.startViewTransition(go):go();
+}
+
+let undoFn=null,toastTimer;
+function toast(text,undo){
+  $('toastText').textContent=text;undoFn=undo;$('toast').hidden=false;
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true;undoFn=null},6000);
+}
+$('undo').addEventListener('click',()=>{const u=undoFn;$('toast').hidden=true;undoFn=null;if(u){u();rerender()}});
+
+function move(ids,stage){
+  const prev=ids.map(id=>{const l=leads.find(x=>x.id===id);return [l,l.stage,l.mins]}).filter(([l])=>l.stage!==stage);
+  if(!prev.length)return;
+  prev.forEach(([l])=>{l.stage=stage;l.mins=0});
+  rerender();
+  toast(prev.length===1?`${prev[0][0].name} moved to ${STAGES[stage]}`:`${prev.length} leads moved to ${STAGES[stage]}`,
+    ()=>prev.forEach(([l,s,m])=>{l.stage=s;l.mins=m}));
+}
+
+function updateBulk(){
+  const n=selected.size;
+  $('bulk').hidden=!n;document.body.classList.toggle('bulking',!!n);
+  if(n)$('bulkCount').textContent=`${n} selected`;
+}
+
+// Filters
+const bind=(id,key,ev='change')=>$(id).addEventListener(ev,e=>{f[key]=e.target.value;rerender()});
+bind('q','q','input');bind('fStage','stage');bind('fProject','project');bind('fSource','source');bind('fQual','qual');
+$('fTemp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f.temp=b.dataset.temp;
+  $('fTemp').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));rerender()});
+function clearFilters(){Object.keys(f).forEach(k=>f[k]='');$('filters').reset();
+  $('fTemp').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',!x.dataset.temp));rerender();$('q').focus()}
+$('clear').addEventListener('click',clearFilters);
+document.addEventListener('click',e=>{if(e.target.closest('[data-clear]'))clearFilters()});
+$('filterToggle').addEventListener('click',e=>{const open=$('filters').classList.toggle('open');e.target.setAttribute('aria-expanded',open)});
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>b.dataset.view!==view&&setView(b.dataset.view,true)));
+
+// List: sort and select
+document.querySelectorAll('th[data-sort] button').forEach(b=>b.addEventListener('click',()=>{
+  const key=b.closest('th').dataset.sort;sort=sort.key===key?{key,dir:-sort.dir}:{key,dir:1};rerender()}));
+$('rows').addEventListener('change',e=>{const id=+e.target.dataset.sel;if(!id)return;
+  e.target.checked?selected.add(id):selected.delete(id);e.target.closest('tr').classList.toggle('sel',e.target.checked);
+  syncAll();updateBulk()});
+$('all').addEventListener('change',e=>{visible().forEach(l=>e.target.checked?selected.add(l.id):selected.delete(l.id));render();updateBulk()});
+$('bulkMove').addEventListener('click',()=>{move([...selected],+$('bulkStage').value);selected.clear();updateBulk();render()});
+$('bulkClear').addEventListener('click',()=>{selected.clear();updateBulk();render()});
+
+// Board: drag, move menu, visit done
+let dragId=null;
+$('boardView').addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(!c)return;dragId=+c.dataset.id;c.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',c.dataset.id)});
+$('boardView').addEventListener('dragend',e=>{e.target.closest('.card')?.classList.remove('dragging');drops.forEach(d=>d.classList.remove('over'));dragId=null});
+drops.forEach(d=>{
+  d.addEventListener('dragover',e=>{if(dragId==null)return;e.preventDefault();d.classList.add('over')});
+  d.addEventListener('dragleave',e=>{if(!d.contains(e.relatedTarget))d.classList.remove('over')});
+  d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('over');if(dragId!=null)move([dragId],+d.dataset.stage)});
+});
+$('boardView').addEventListener('change',e=>{const id=+e.target.dataset.move;if(id){move([id],+e.target.value);
+  requestAnimationFrame(()=>$('boardView').querySelector(`[data-id="${id}"] select`)?.focus())}});
+$('boardView').addEventListener('click',e=>{const id=+e.target.dataset.visit;if(!id)return;
+  const l=leads.find(x=>x.id===id),was=l.mins;l.visited=true;l.mins=0;rerender();
+  toast(`${l.name}: visit done, now hot`,()=>{l.visited=false;l.mins=was});});
+
+// Add lead
+$('add').addEventListener('click',()=>{$('form').reset();$('dlg').returnValue='';$('dlg').showModal()});
+$('dlg').addEventListener('close',()=>{
+  if($('dlg').returnValue!=='save')return;
+  const d=new FormData($('form')),name=d.get('name').trim();
+  if(!name)return;
+  const id=Math.max(...leads.map(l=>l.id))+1;
+  leads.unshift({id,name,phone:d.get('phone').trim()||'No phone yet',project:d.get('project'),stage:0,
+    temp:d.get('temp'),qualified:!!d.get('qualified'),visited:false,source:d.get('source'),agent:d.get('agent'),mins:0});
+  visible().some(l=>l.id===id)?rerender():clearFilters();
+  toast(`${name} added to New`,()=>leads.shift());
+});
+
+// Theme
+const root=document.documentElement;
+function setTheme(t){root.dataset.theme=t;$('theme').textContent=t==='dark'?'Light':'Dark';$('theme').setAttribute('aria-label',`Switch to ${t==='dark'?'light':'dark'} theme`)}
+const params=new URLSearchParams(location.search);
+let saved=params.get('theme');
+try{saved=saved||localStorage.getItem('theme')}catch{}
+setTheme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('theme').addEventListener('click',()=>{const t=root.dataset.theme==='dark'?'light':'dark',go=()=>setTheme(t);
+  document.startViewTransition&&!reduce()?document.startViewTransition(go):go();try{localStorage.setItem('theme',t)}catch{}});
+
+// Phones open on the board, wider screens on the list.
+setView(params.get('view')||(matchMedia('(max-width: 760px)').matches?'board':'list'));
+</script>
+</body>
+</html>
