@@ -1,6 +1,17 @@
+import { FollowUpsScreen } from "@/features/follow-ups/follow-ups-screen";
+import { requireViewer } from "@/server/context";
+import { deps } from "@/server/infrastructure/container";
+import { followUpBoard, leadRows } from "@/server/queries";
+
 export const metadata = { title: "Follow-ups" };
 
-// Placeholder: this page is built in its own phase.
-export default function Page() {
-  return <h1 className="h1">Follow-ups</h1>;
+export default async function Page() {
+  const v = await requireViewer();
+  const d = deps();
+  const board = followUpBoard(d, v.ctx);
+  // Closed leads need no follow-up, so the Schedule dialog leaves them out.
+  const leads = leadRows(d, v.ctx, { sort: "name" })
+    .filter((l) => l.stage !== "closed")
+    .map((l) => ({ id: l.id, name: l.name, projectName: l.projectName }));
+  return <FollowUpsScreen board={board} now={v.ctx.now} leads={leads} />;
 }
