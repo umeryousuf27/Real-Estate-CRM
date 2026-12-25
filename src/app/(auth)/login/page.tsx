@@ -1,32 +1,17 @@
-"use client";
-// Placeholder sign-in so the foundation can be tested; the sign-in phase replaces it with the full design.
-import { useState } from "react";
-import { signInAction } from "@/features/auth/actions";
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { LoginCard } from "@/features/auth/login-card";
+import { getViewer } from "@/server/context";
 
-export default function Login() {
-  const [error, setError] = useState<string>();
-  return (
-    <main style={{ maxWidth: 400, margin: "80px auto", padding: 20 }} className="panel">
-      <h1 className="h1">Sign in</h1>
-      <form
-        className="dlg-form"
-        style={{ marginTop: 16 }}
-        action={async (fd) => {
-          const r = await signInAction({ email: String(fd.get("email")), password: String(fd.get("password")) });
-          if (r && !r.ok) setError(r.error.message);
-        }}
-      >
-        <div className="field">
-          <label htmlFor="email">Email</label>
-          <input id="email" name="email" type="email" autoComplete="email" required />
-        </div>
-        <div className="field">
-          <label htmlFor="password">Password</label>
-          <input id="password" name="password" type="password" autoComplete="current-password" required />
-        </div>
-        {error && <p className="err">{error}</p>}
-        <button className="btn primary">Sign in</button>
-      </form>
-    </main>
-  );
+export const metadata: Metadata = { title: "Sign in" };
+
+/** Readable messages for ?error= codes set by redirects (the email-link route). */
+const ERRORS: Record<string, string> = {
+  link: "That sign-in link has expired or was already used. Ask for a new one.",
+};
+
+export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  if (await getViewer()) redirect("/dashboard");
+  const { error } = await searchParams;
+  return <LoginCard initialAlert={typeof error === "string" ? ERRORS[error] : undefined} />;
 }
