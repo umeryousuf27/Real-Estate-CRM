@@ -1,0 +1,544 @@
+/* Leads list and board, ported from design/leads.html. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 64px; /* with the shell's 48px: room for the floating Add lead */
+}
+.page :is(input:not([type="checkbox"]), select) {
+  min-height: 44px;
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  padding: 0 12px;
+  width: 100%;
+  caret-color: var(--action);
+  color: var(--ink);
+  font-size: 14px;
+}
+.titlebar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sub {
+  color: var(--muted);
+}
+
+/* Filters */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 0;
+}
+.search {
+  flex: 1 1 120px; /* prototype 160px; the sidebar takes width, so this keeps the filters on one line */
+}
+.more {
+  display: contents;
+}
+.filters select {
+  width: auto;
+  min-width: 128px;
+}
+.temps svg {
+  flex: none;
+}
+.temps :global(.seg) button {
+  font-size: 14px;
+}
+.filterToggle {
+  display: none !important;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: var(--muted);
+}
+.status b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.name strong {
+  font-weight: 600;
+}
+
+/* List */
+.listPanel {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 8px 20px 4px;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 8px;
+}
+.sortBtn {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 0 4px;
+  margin-left: -4px;
+  color: inherit;
+  font-weight: inherit;
+}
+.sortBtn:hover {
+  color: var(--ink);
+}
+.table th[aria-sort] .sortBtn {
+  color: var(--ink);
+  font-weight: 600;
+}
+.sortBtn svg {
+  opacity: 0;
+  transition:
+    transform 0.2s var(--ease),
+    opacity 0.15s;
+}
+.table th[aria-sort] svg {
+  opacity: 1;
+}
+.table th[aria-sort="descending"] svg {
+  transform: rotate(180deg);
+}
+.table td {
+  padding: 12px 8px;
+  border-top: 1px solid var(--line);
+  vertical-align: middle;
+}
+.table tbody tr {
+  transition: background-color 0.15s;
+}
+.table tbody tr:hover,
+.table tbody tr.sel {
+  background: var(--ground);
+}
+.table .cSel {
+  width: 44px;
+  padding-left: 0;
+}
+.table .cAct {
+  text-align: right;
+  padding-right: 0;
+}
+.check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--action);
+  cursor: pointer;
+}
+.stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.stage i {
+  width: 2px;
+  height: 14px;
+  background: var(--ink);
+}
+.table .empty {
+  color: var(--muted);
+  padding: 32px 0;
+  text-align: center;
+}
+.empty :global(.btn) {
+  margin-top: 12px;
+}
+
+/* Board: each column head is a segment of the measured tape */
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(196px, 1fr));
+  gap: 12px;
+  overflow-x: auto;
+  margin-right: -32px;
+  padding: 0 32px 12px 0;
+  scroll-snap-type: x proximity;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.colHead {
+  padding: 0 4px;
+}
+.colHead div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.colHead h2 {
+  font-size: 13px;
+  font-weight: 600;
+}
+.colHead b {
+  font: 600 30px/1.1 var(--font-oswald), sans-serif;
+}
+.col:not(:last-child) .colHead i {
+  margin-right: -12px;
+}
+.colHead i {
+  display: block;
+  height: 10px;
+  margin-top: 4px;
+  border-bottom: 2px solid var(--ink);
+  background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 10%) bottom/100% 7px no-repeat;
+}
+.drop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 140px;
+  border-radius: 14px;
+  padding: 4px;
+  transition:
+    background-color 0.15s,
+    outline-color 0.15s;
+  outline: 2px dashed transparent;
+  outline-offset: -2px;
+}
+.drop.over {
+  background: var(--surface);
+  outline-color: var(--ink);
+}
+.none {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 16px 8px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: grab;
+}
+.card:hover {
+  border-color: var(--control);
+}
+.card.dragging {
+  opacity: 0.35;
+}
+.phone {
+  color: var(--muted);
+  font-size: 13px;
+}
+.foot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+.foot :global(.wa) {
+  padding: 0 8px;
+}
+.page .foot select {
+  padding: 0 6px;
+}
+.visit {
+  grid-column: 1/-1;
+}
+
+/* Floating Add lead and the bulk bar */
+.fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 2;
+  min-height: 48px !important;
+  padding: 0 18px 0 14px !important;
+  transition: opacity 0.15s;
+}
+.fab.away {
+  opacity: 0;
+  pointer-events: none;
+}
+.bulk {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--surface);
+  transform: translateX(-50%);
+  transition:
+    opacity 0.18s,
+    transform 0.18s var(--ease);
+}
+.bulk[data-hidden="true"] {
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.15s,
+    transform 0.15s,
+    visibility 0s 0.15s;
+}
+.bulk b {
+  font-weight: 600;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+.page .bulk select {
+  width: auto;
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--surface);
+}
+.bulk :global(.btn) {
+  border-color: var(--surface);
+  color: var(--surface);
+}
+.bulk :global(.btn.primary) {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* The page's Undo toast sits above the floating button and the bulk bar, as in the prototype. */
+:global(body):has(.page) :global(.toast) {
+  bottom: 88px;
+}
+
+/* Quick add dialog */
+.dlg {
+  width: min(440px, calc(100% - 32px)) !important;
+}
+.dlgForm {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.dlgForm h2 {
+  grid-column: 1/-1;
+  font-size: 15px;
+  font-weight: 600;
+}
+.dlgForm label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 500;
+}
+.dlgForm .wide,
+.actions {
+  grid-column: 1/-1;
+}
+.page .dlgForm :is(input, select) {
+  min-height: 44px;
+  background: var(--ground);
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  padding: 0 12px;
+  width: 100%;
+  caret-color: var(--action);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.fullForm {
+  margin-right: auto;
+  border-color: transparent !important;
+  color: var(--action) !important;
+}
+
+@media (max-width: 1023px) {
+  .board {
+    margin-right: -24px;
+    padding-right: 24px;
+  }
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding-bottom: 64px;
+  }
+  .filterToggle {
+    display: inline-flex !important;
+  }
+  .filters {
+    gap: 8px;
+  }
+  .search {
+    flex-basis: 0;
+  }
+  .more {
+    display: none;
+  }
+  .filters.open .more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+  .more .field {
+    flex: 1 1 140px;
+  }
+  .filters select {
+    width: 100%;
+    min-width: 0;
+  }
+  .temps {
+    flex: 1 1 100%;
+  }
+  .temps :global(.seg) button {
+    flex: 1;
+    justify-content: center;
+  }
+  .listPanel {
+    padding: 0 12px;
+  }
+  .table thead {
+    display: none;
+  }
+  .table,
+  .table tbody,
+  .table td {
+    display: block;
+  }
+  .table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 10px;
+    padding: 12px 0 12px 44px;
+    border-top: 1px solid var(--line);
+    position: relative;
+  }
+  .table tbody tr:first-child {
+    border-top: 0;
+  }
+  .table td {
+    border: 0;
+    padding: 0;
+  }
+  .table .cSel {
+    position: absolute;
+    left: 0;
+    top: 6px;
+  }
+  .cLead {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .cAct {
+    order: 0;
+  }
+  .cProj {
+    flex: 1 1 100%;
+    order: 1;
+    margin-top: 4px;
+  }
+  .cStage,
+  .cSrc,
+  .cAgent,
+  .cLast {
+    order: 2;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .table .cSrc {
+    display: none;
+  }
+  .cAgent::before {
+    content: attr(data-label) " ";
+  }
+  .stage i {
+    display: none;
+  }
+  .table tbody tr.emptyRow {
+    padding-left: 0;
+    justify-content: center;
+  }
+  .board {
+    grid-template-columns: repeat(6, calc(100vw - 56px));
+    margin-inline: -14px;
+    padding-inline: 14px;
+    scroll-padding-inline: 14px;
+    scroll-snap-type: x mandatory;
+  }
+  .fab {
+    right: 14px;
+    bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+  .bulk {
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    width: calc(100% - 28px);
+    flex-wrap: wrap;
+  }
+  :global(body):has(.page) :global(.toast) {
+    bottom: calc(132px + env(safe-area-inset-bottom));
+  }
+  .dlgForm {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sortBtn svg {
+    transition: none;
+  }
+  .bulk,
+  .bulk[data-hidden="true"] {
+    transform: translateX(-50%);
+  }
+}
