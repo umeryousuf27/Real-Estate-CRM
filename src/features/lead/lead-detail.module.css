@@ -1,0 +1,342 @@
+/* Ported from design/lead.html. */
+.crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.crumb:hover {
+  color: var(--ink);
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+  align-items: start;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.title :global(.temp) {
+  font-size: 15px;
+}
+.meta {
+  gap: 4px 12px;
+  margin-top: 8px;
+}
+.due {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 10px;
+  font-weight: 600;
+}
+.due :global(.btn.link) {
+  font-weight: 500;
+}
+.metaPhone {
+  display: none;
+}
+
+/* Stage tape: stages already passed keep ink names (the shared tape mutes all but the current one). */
+.stage [data-stop] > small:first-of-type {
+  font-size: 13px;
+  font-weight: 500;
+}
+.stage [data-stop]:has(~ [aria-pressed="true"]) > small:first-of-type {
+  color: var(--ink);
+}
+
+.tabs :global(.tabs) {
+  margin: -4px 0 4px;
+}
+
+/* Timeline: entries hang off one vertical ink tape */
+.timeline {
+  --tw: 112px;
+  position: relative;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--tw) - 2px);
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--ink);
+}
+.timeline li {
+  display: grid;
+  grid-template-columns: var(--tw) minmax(0, 1fr);
+  gap: 0 18px;
+  padding: 12px 0;
+}
+.timeline .when {
+  position: relative;
+  padding-right: 16px;
+  text-align: right;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.timeline .when b {
+  display: block;
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.timeline .when::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: 8px;
+  width: 12px;
+  height: 2px;
+  background: var(--ink);
+}
+.what {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.what svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.what small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.rows li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.rows li:first-child {
+  border-top: 0;
+}
+.rows .when {
+  font-weight: 600;
+}
+.rows .when small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.empty {
+  color: var(--muted);
+  padding: 24px 0;
+}
+
+.notes form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.notes label {
+  font-weight: 500;
+}
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.textarea {
+  min-height: 80px;
+  background: var(--ground);
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  padding: 10px 12px;
+  width: 100%;
+  caret-color: var(--action);
+  resize: vertical;
+}
+.note {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.note p {
+  white-space: pre-wrap;
+}
+.note small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.num {
+  font: 600 22px/1.2 var(--font-oswald), sans-serif;
+  letter-spacing: 0.01em;
+}
+.contactBtns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.actions :global(.btn) {
+  justify-content: flex-start;
+}
+.actions svg {
+  color: var(--muted);
+}
+.actions :global(.primary) svg {
+  color: inherit;
+}
+.tempBlock {
+  margin-top: 16px;
+}
+.tempBlock :global(.panel-head) {
+  margin-bottom: 8px;
+}
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.seg button {
+  min-height: 38px;
+  padding: 0 8px;
+  justify-content: center;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--ground);
+}
+.hint {
+  margin-top: 6px;
+}
+.req {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 10px 12px;
+}
+.req dt {
+  color: var(--muted);
+}
+.req dd {
+  font-weight: 500;
+}
+
+.sticky {
+  display: none;
+}
+.sheetActions {
+  margin-top: 12px;
+}
+.sheetTempTitle {
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+/* Dialogs */
+:global(dialog.dlg).dlgW {
+  width: min(440px, calc(100% - 32px));
+}
+.dlgW label {
+  font-weight: 500;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Narrower screens: one column, contact and actions move to a bar at the bottom */
+@media (max-width: 1000px) {
+  .root {
+    padding-bottom: 64px;
+  }
+  .layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .main,
+  .side {
+    display: contents;
+  }
+  .headPanel {
+    order: 1;
+  }
+  .stagePanel {
+    order: 2;
+  }
+  .reqPanel {
+    order: 3;
+  }
+  .tabsPanel {
+    order: 4;
+  }
+  .contact,
+  .actionsPanel {
+    display: none;
+  }
+  .metaPhone {
+    display: inline;
+  }
+  .sticky {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    position: fixed;
+    left: 72px; /* beside the tablet icon rail */
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    padding: 8px 24px calc(8px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+  :global(body):has(.root) :global(.toast) {
+    bottom: 88px;
+  }
+}
+@media (max-width: 760px) {
+  .timeline {
+    --tw: 100px;
+  }
+  .timeline .when b {
+    white-space: nowrap;
+  }
+  .rows li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .rows .when {
+    grid-column: 1 / -1;
+  }
+  /* Directly above the app's bottom navigation (56px + its 1px rule). */
+  .sticky {
+    left: 0;
+    bottom: calc(57px + env(safe-area-inset-bottom));
+    padding: 8px 14px;
+  }
+  :global(body):has(.root) :global(.toast) {
+    bottom: calc(124px + env(safe-area-inset-bottom));
+  }
+}

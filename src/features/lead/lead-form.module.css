@@ -1,0 +1,178 @@
+/* Ported from design/lead-form.html. */
+.root {
+  padding-bottom: 72px;
+}
+.crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.crumb:hover {
+  color: var(--ink);
+}
+.title {
+  margin: 4px 0;
+}
+.lede {
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.fieldset {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  grid-column: 1 / -1;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: -4px;
+}
+.legend + * {
+  clear: both;
+}
+.full {
+  grid-column: 1 / -1;
+}
+.dupe {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+.dupe a {
+  color: var(--action);
+  text-underline-offset: 3px;
+}
+.tel {
+  display: flex;
+}
+.tel span {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--control);
+  border-right: 0;
+  border-radius: 8px 0 0 8px;
+  background: var(--surface);
+  color: var(--muted);
+}
+.tel input {
+  border-radius: 0 8px 8px 0 !important;
+}
+.tel input[aria-invalid="true"] {
+  padding: 0 11px;
+}
+.size {
+  display: grid;
+  grid-template-columns: 1fr 132px;
+  gap: 8px;
+}
+.money {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+}
+.money > span {
+  color: var(--muted);
+}
+.suffix {
+  position: relative;
+}
+.suffix input {
+  padding-right: 52px !important;
+}
+.suffix i {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-style: normal;
+  color: var(--muted);
+  pointer-events: none;
+}
+.readout {
+  font: 600 24px/1.2 var(--font-oswald), sans-serif;
+}
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  background: var(--ground);
+  border-top: 1px solid var(--line);
+}
+.status {
+  color: var(--muted);
+  font-size: 13px;
+}
+.barBtns {
+  display: flex;
+  gap: 8px;
+}
+.bar :global(.btn:disabled) {
+  cursor: progress;
+  opacity: 0.7;
+}
+.spin {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 760px) {
+  .fieldset {
+    grid-template-columns: 1fr;
+    padding: 14px 12px;
+  }
+  /* Directly above the app's bottom navigation (56px + its 1px rule). */
+  .bar {
+    bottom: calc(57px + env(safe-area-inset-bottom));
+    padding: 10px 0;
+  }
+  .status {
+    display: none;
+  }
+  .barBtns {
+    flex: 1;
+  }
+  .barBtns > * {
+    flex: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation-duration: 1.6s;
+  }
+}
