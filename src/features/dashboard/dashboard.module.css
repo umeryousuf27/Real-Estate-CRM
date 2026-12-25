@@ -1,0 +1,128 @@
+/* Ported from design/dashboard.html. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.date {
+  color: var(--muted);
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+}
+/* A 44px tap target that takes no more room than the prototype's figure line. */
+.fig {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: -8px 0;
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+.fig b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 24px/1.2 var(--font-oswald), sans-serif;
+}
+.figLabel {
+  color: var(--muted);
+  transition: color 0.15s;
+}
+.fig:hover .figLabel {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.head {
+  flex-wrap: nowrap;
+  gap: 12px;
+}
+@media (pointer: fine) {
+  .coarse {
+    display: none;
+  }
+}
+@media not (pointer: fine) {
+  .fine {
+    display: none;
+  }
+}
+.head a {
+  color: var(--action);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: "leads fu" "act fu";
+  grid-template-rows: auto 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.leads {
+  grid-area: leads;
+}
+.fu {
+  grid-area: fu;
+}
+.act {
+  grid-area: act;
+}
+
+.list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.list > li.empty {
+  display: block;
+  color: var(--muted);
+  padding: 24px 0;
+  text-align: left;
+}
+.rowActions {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .cols {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "leads" "fu" "act";
+    grid-template-rows: none;
+  }
+}
+@media (max-width: 760px) {
+  .figures {
+    gap: 4px 12px;
+  }
+  .fig b {
+    font-size: 22px;
+  }
+  .figLabel {
+    font-size: 12px;
+  }
+  .list :global(.btn) {
+    padding: 0 10px;
+  }
+  .list :global(.btn.icon) {
+    padding: 0;
+  }
+}
