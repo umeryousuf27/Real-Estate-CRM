@@ -18,7 +18,7 @@ import {
 import type { MemoryStore } from "./memory-store";
 
 /**
- * Sample data for development and review: Pruvia Properties, its three projects, an owner, four agents
+ * Sample data for development and review: Provia Properties, its three projects, an owner, four agents
  * and the same 24 leads the design prototypes use. Times are relative to when the server starts.
  * These are test values only; no real people or phone numbers.
  */
@@ -73,13 +73,13 @@ export function seedDemo(store: MemoryStore, hasher: PasswordHasher, now: Date) 
   const ago = (min: number) => new Date(+now - min * 60000);
   const later = (min: number) => new Date(+now + min * 60000);
 
-  store.seed("agencies", { id: AGENCY, name: "Pruvia Properties", phone: "923005550100", createdAt: at(-30, "09:00") });
-  store.seed("projects", { id: P.c, agencyId: AGENCY, name: "Chapal Courtyard 3" });
-  store.seed("projects", { id: P.a, agencyId: AGENCY, name: "Arabian Park View" });
-  store.seed("projects", { id: P.d, agencyId: AGENCY, name: "Double A Avenue" });
+  store.seed("agencies", { id: AGENCY, name: "Provia Properties", phone: "923005550100", createdAt: at(-30, "09:00") });
+  store.seed("projects", { id: P.c, agencyId: AGENCY, name: "Chapal Courtyard 3", unitsTotal: 120, unitsAvailable: 34, memberIds: ["user-kamran", "user-mehwish"] });
+  store.seed("projects", { id: P.a, agencyId: AGENCY, name: "Arabian Park View", unitsTotal: 80, unitsAvailable: 12, memberIds: ["user-zainab", "user-usman"] });
+  store.seed("projects", { id: P.d, agencyId: AGENCY, name: "Double A Avenue", unitsTotal: 200, unitsAvailable: 150, memberIds: ["user-kamran", "user-usman", "user-zainab"] });
 
   const users: User[] = [
-    { id: "user-owner", agencyId: AGENCY, name: "Pruvia Owner", email: DEMO_USERS.owner, role: "owner", passwordHash: pw },
+    { id: "user-owner", agencyId: AGENCY, name: "Provia Owner", email: DEMO_USERS.owner, role: "owner", passwordHash: pw },
     { id: "user-kamran", agencyId: AGENCY, name: "Kamran", email: DEMO_USERS.kamran, role: "agent", passwordHash: pw },
     { id: "user-zainab", agencyId: AGENCY, name: "Zainab", email: DEMO_USERS.zainab, role: "agent", passwordHash: pw },
     { id: "user-usman", agencyId: AGENCY, name: "Usman", email: DEMO_USERS.usman, role: "agent", passwordHash: pw },

@@ -13,8 +13,8 @@ export type LeadOption = { id: string; name: string; projectId: string; projectN
 export type BookDraft = { leadId: string; type: MeetingType; place: Place; projectId: string; date: string; time: string; durationMin: number };
 
 export const TypeIcon = ({ type }: { type: MeetingType }) => (type === "visit" ? <SiteIcon /> : <PeopleIcon />);
-// shortcut: the office address is fixed to Pruvia's; take it from the agency once agencies store one.
-export const where = (m: Pick<MeetingRow, "place" | "projectName">) => (m.place === "office" ? "Pruvia office, Scheme 33" : `${m.projectName} site office`);
+// shortcut: the office address is fixed to Provia's; take it from the agency once agencies store one.
+export const where = (m: Pick<MeetingRow, "place" | "projectName">) => (m.place === "office" ? "Provia office, Scheme 33" : `${m.projectName} site office`);
 
 /** A <dialog> opened with showModal() while `open` is true. */
 function useModal(open: boolean) {
@@ -159,7 +159,7 @@ export function BookDialog({
               {/* A site visit is always at the project site. */}
               <select id="nPlace" value={f.place} disabled={f.type === "visit"} onChange={(e) => set({ place: e.target.value as Place })}>
                 <option value="site">Project site</option>
-                <option value="office">Pruvia office</option>
+                <option value="office">Provia office</option>
               </select>
             </div>
           </div>

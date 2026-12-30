@@ -154,7 +154,7 @@ export function markMeetingDone(deps: Deps, ctx: Ctx, id: string): Result<Change
       if (fu && !fu.doneAt) tx.put("followUps", { ...fu, doneAt: ctx.now, doneNote: m.type === "visit" ? "Visit done" : "Meeting done" });
       if (m.type === "visit") visitDoneIn(deps, ctx, tx, lead, deps.db.get("projects", m.projectId)?.name ?? "the site");
       else {
-        tx.put("activities", activity(deps, ctx, lead.id, "meeting_done", "Office meeting done", "Pruvia office"));
+        tx.put("activities", activity(deps, ctx, lead.id, "meeting_done", "Office meeting done", "Provia office"));
         tx.put("leads", { ...lead, lastActivityAt: ctx.now });
       }
       return done;

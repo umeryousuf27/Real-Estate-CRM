@@ -25,8 +25,9 @@
   border-radius: 8px;
 }
 .word {
-  font: 600 22px var(--font-oswald), sans-serif;
-  letter-spacing: 0.02em;
+  font: 600 23px var(--font-cormorant), Georgia, serif;
+  letter-spacing: 0.14em;
+  color: var(--action);
 }
 .agency {
   padding: 0 8px 16px;
@@ -136,10 +137,18 @@
   }
   .word,
   .agency,
-  .label,
   .user,
   .badge {
     display: none;
+  }
+  /* Keep the section name for screen readers on the icon rail, but off-screen (so nav links still have an accessible name without an aria-label that would collide with form-field labels). */
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .brand,
   .item {

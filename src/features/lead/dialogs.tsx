@@ -118,7 +118,7 @@ export function MeetingDialog({ ref, leadId, now, onDone }: { ref: React.Ref<HTM
             Place
             <select name="place" key={type} defaultValue={type === "visit" ? "site" : "office"} disabled={type === "visit"}>
               <option value="site">Project site</option>
-              <option value="office">Pruvia office</option>
+              <option value="office">Provia office</option>
             </select>
           </label>
         </div>

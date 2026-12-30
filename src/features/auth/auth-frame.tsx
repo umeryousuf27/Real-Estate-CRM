@@ -19,12 +19,12 @@ export function AuthFrame({ children }: { children: React.ReactNode }) {
         <div className={styles.top}>
           <div className={styles.brand}>
             <BrandFlag />
-            PRUVIA
+            PROVIA
           </div>
           <ThemeToggle />
         </div>
         {children}
-        <p className={styles.foot}>Joining an agency that already uses Pruvia? Ask its owner to add you.</p>
+        <p className={styles.foot}>Joining an agency that already uses Provia? Ask its owner to add you.</p>
       </section>
 
       <section className={styles.world} aria-labelledby="world-title">

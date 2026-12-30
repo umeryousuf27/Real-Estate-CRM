@@ -18,7 +18,7 @@ export function requestEmailLink(deps: Deps, email: string, origin: string): Res
   // Same answer whether or not the email exists, so the form can't be used to find accounts.
   if (user) {
     const token = deps.db.issueToken("email_link", user.id, 60 * 60 * 1000);
-    deps.mailer.send(user.email, "Your Pruvia sign-in link", `${origin}/auth/link?token=${token}`);
+    deps.mailer.send(user.email, "Your Provia sign-in link", `${origin}/auth/link?token=${token}`);
   }
   return ok(null);
 }
@@ -33,7 +33,7 @@ export function requestPasswordReset(deps: Deps, email: string, origin: string):
   const user = deps.db.findUserByEmail(email);
   if (user) {
     const token = deps.db.issueToken("password_reset", user.id, 60 * 60 * 1000);
-    deps.mailer.send(user.email, "Reset your Pruvia password", `${origin}/login/reset?token=${token}`);
+    deps.mailer.send(user.email, "Reset your Provia password", `${origin}/login/reset?token=${token}`);
   }
   return ok(null);
 }

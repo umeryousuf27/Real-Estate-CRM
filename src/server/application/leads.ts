@@ -194,6 +194,21 @@ export function setTemperature(deps: Deps, ctx: Ctx, id: string, temperature: Te
   );
 }
 
+/** Owners and managers only (as RLS). Removes the lead's follow-ups, meetings, notes and activity too, like the database cascade. */
+export function deleteLead(deps: Deps, ctx: Ctx, id: string): Result<Changed<{ name: string }>> {
+  const found = loadLead(deps, ctx, id);
+  if (!found.ok) return found;
+  if (ctx.role === "agent") return fail("forbidden", "Only owners and managers can delete leads");
+  return ok(
+    deps.db.transaction(ctx.agencyId, (tx) => {
+      for (const t of ["followUps", "meetings", "notes", "activities"] as const)
+        deps.db.list(t, ctx.agencyId).filter((r) => r.leadId === id).forEach((r) => tx.remove(t, r.id));
+      tx.remove("leads", id);
+      return { name: found.value.name };
+    }),
+  );
+}
+
 export function addNote(deps: Deps, ctx: Ctx, leadId: string, body: string) {
   const found = loadLead(deps, ctx, leadId);
   if (!found.ok) return found;

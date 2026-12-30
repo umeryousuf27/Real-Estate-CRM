@@ -1,63 +1,52 @@
 @import "tailwindcss";
 
 /*
- * Flag Line design system. Tokens come from DESIGN.md; light by default, dark on [data-theme=dark],
- * or following the device when no theme has been chosen. Component classes below are the shared
- * vocabulary every screen uses; screen-specific CSS lives in CSS modules next to the feature.
+ * Midnight & Gilt design system (Provia). Black-and-gold luxury from the brand card.
+ * Dark is the default and primary theme (:root); an optional daytime light theme on [data-theme=light].
+ * Gold (--action) marks what the user can do, plus focus and current location. WhatsApp stays green (--wa).
+ * Temperature (--hot/--warm/--cold) is its own signal, kept distinct from the gold accent.
+ * Component classes below are the shared vocabulary every screen uses; screen CSS lives in modules.
  */
 
 :root {
-  color-scheme: light;
-  --ground: #d9d2c4;
-  --surface: #f2eee4;
-  --ink: #1c1a16;
-  --muted: #554e42;
-  --line: #c9c1b0;
-  --control: #746b58;
-  --action: #0a6baa;
-  --onaction: #ffffff;
-  --hot: #b81f6a;
-  --warm: #ad430b;
-  --cold: #2f5a86;
-  --pin: #a8c020;
-  --error: #b3261e;
-  --backdrop: rgba(10, 9, 7, 0.6);
+  color-scheme: dark;
+  --ground: #0d0d0d;
+  --surface: #1a1a1a;
+  --elevated: #242424;
+  --ink: #f5f1e6;
+  --muted: #9a917f;
+  --line: #2b2a26;
+  --control: #534c3b;
+  --action: #d4af37;
+  --onaction: #0d0d0d;
+  --wa: #4caf6a;
+  --hot: #ff6b81;
+  --warm: #e8933f;
+  --cold: #6aa6e0;
+  --pin: #d4af37;
+  --error: #ff5449;
+  --backdrop: rgba(0, 0, 0, 0.72);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --sidebar: 232px;
 }
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --ground: #14120f;
-  --surface: #1f1c17;
-  --ink: #f2eee4;
-  --muted: #a59b8b;
-  --line: #38332a;
-  --control: #7a7262;
-  --action: #0c93e7;
-  --onaction: #06121c;
-  --hot: #ff62ae;
-  --warm: #ff8a45;
-  --cold: #7fb4e4;
-  --pin: #c7e63b;
-  --error: #ff5449;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    color-scheme: dark;
-    --ground: #14120f;
-    --surface: #1f1c17;
-    --ink: #f2eee4;
-    --muted: #a59b8b;
-    --line: #38332a;
-    --control: #7a7262;
-    --action: #0c93e7;
-    --onaction: #06121c;
-    --hot: #ff62ae;
-    --warm: #ff8a45;
-    --cold: #7fb4e4;
-    --pin: #c7e63b;
-    --error: #ff5449;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ground: #faf8f3;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --ink: #1a1a1a;
+  --muted: #6b6456;
+  --line: #e4dcc8;
+  --control: #b0a488;
+  --action: #8a6d1a;
+  --onaction: #ffffff;
+  --wa: #1a8a4a;
+  --hot: #c62f52;
+  --warm: #b4651a;
+  --cold: #2f5a86;
+  --pin: #b8942c;
+  --error: #b3261e;
+  --backdrop: rgba(26, 22, 14, 0.5);
 }
 
 @theme inline {
@@ -76,6 +65,7 @@
   --color-error: var(--error);
   --font-sans: var(--font-plex), system-ui, sans-serif;
   --font-display: var(--font-oswald), sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
 }
 
 /* ---------- Base ---------- */
@@ -195,15 +185,31 @@ textarea {
   font-weight: 600;
 }
 .btn.wa {
-  border-color: var(--action);
-  color: var(--action);
+  border-color: var(--wa);
+  color: var(--wa);
   font-weight: 600;
 }
 .btn.wa:hover {
   border-color: var(--ink);
 }
 .btn.wa.primary {
-  color: var(--onaction);
+  background: var(--wa);
+  border-color: var(--wa);
+  color: #ffffff;
+}
+/* WhatsApp as a bare green glyph (no bordered rectangle); overdue fills it as a green circle. */
+.btn.wa.icon {
+  border-color: transparent;
+}
+.btn.wa.icon:hover {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--wa) 16%, transparent);
+}
+.btn.wa.icon.primary {
+  border-radius: 50%;
+}
+.btn.wa.icon.primary:hover {
+  background: var(--wa);
 }
 .btn.quiet {
   border-color: transparent;

@@ -152,6 +152,11 @@
   text-align: right;
   padding-right: 0;
 }
+.acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
 .check {
   display: flex;
   align-items: center;
@@ -273,7 +278,7 @@
 }
 .foot {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 6px;
   margin-top: 6px;
 }

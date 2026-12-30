@@ -23,9 +23,9 @@ export function AppShell({ viewer, children }: { viewer: ShellViewer; children: 
     <ToastProvider>
       <div className={styles.shell}>
         <aside className={styles.sidebar} aria-label="Sidebar">
-          <a href="/dashboard" className={styles.brand} aria-label="Pruvia, go to dashboard">
+          <a href="/dashboard" className={styles.brand} aria-label="Provia, go to dashboard">
             <BrandFlag />
-            <span className={styles.word}>PRUVIA</span>
+            <span className={styles.word}>PROVIA</span>
           </a>
           <p className={styles.agency}>{viewer.agencyName}</p>
           <SideNav overdue={viewer.overdue} />
@@ -46,9 +46,9 @@ export function AppShell({ viewer, children }: { viewer: ShellViewer; children: 
         </aside>
 
         <header className={styles.topbar}>
-          <a href="/dashboard" className={styles.brand} aria-label="Pruvia, go to dashboard">
+          <a href="/dashboard" className={styles.brand} aria-label="Provia, go to dashboard">
             <BrandFlag />
-            <span className={styles.word}>PRUVIA</span>
+            <span className={styles.word}>PROVIA</span>
           </a>
           <ThemeToggle className="btn small" />
         </header>

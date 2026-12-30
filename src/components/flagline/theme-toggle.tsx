@@ -7,7 +7,7 @@ export function ThemeToggle({ className = "btn" }: { className?: string }) {
   const [dark, setDark] = useState(false);
   useEffect(() => {
     const t = document.documentElement.dataset.theme;
-    setDark(t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
+    setDark(t ? t === "dark" : true); // dark is the default theme
   }, []);
   const toggle = () => {
     const next = dark ? "light" : "dark";

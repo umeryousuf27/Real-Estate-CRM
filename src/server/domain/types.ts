@@ -86,6 +86,11 @@ export interface Project {
   agencyId: string;
   name: string;
   parentId?: string;
+  /** Inventory: total units and how many are still available (sold = total − available). */
+  unitsTotal?: number;
+  unitsAvailable?: number;
+  /** Team members working on this project (user ids in the agency). */
+  memberIds?: string[];
 }
 
 export interface Lead {

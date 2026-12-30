@@ -13,7 +13,7 @@ type Pending = "in" | "link" | "forgot" | "up" | null;
 
 const COPY: Record<Tab, { title: string; lede: string; doc: string }> = {
   in: { title: "Your agency's pipeline", lede: "Today's leads, follow-ups and site visits", doc: "Sign in" },
-  up: { title: "Start your agency", lede: "Set up Pruvia. You become the owner.", doc: "Create agency" },
+  up: { title: "Start your agency", lede: "Set up Provia. You become the owner.", doc: "Create agency" },
 };
 
 /** True when the action redirected (success) or there is nothing to show. */
@@ -47,7 +47,7 @@ export function LoginCard({ initialAlert }: { initialAlert?: string }) {
       void el.offsetWidth;
       el.classList.add("enter");
     }
-    document.title = `${COPY[tab].doc} · Pruvia CRM`;
+    document.title = `${COPY[tab].doc} · Provia CRM`;
     history.replaceState(history.state, "", tab === "up" ? "#create" : location.pathname + location.search);
   }, [tab]);
 
@@ -176,7 +176,7 @@ export function LoginCard({ initialAlert }: { initialAlert?: string }) {
             <FormAlert message={upAlert} />
             <div className="field">
               <label htmlFor={fup.id("agency")}>Agency name</label>
-              <input {...fup.bind("agency")} autoComplete="organization" required maxLength={80} placeholder="e.g. Pruvia Properties" />
+              <input {...fup.bind("agency")} autoComplete="organization" required maxLength={80} placeholder="e.g. Provia Properties" />
               <FieldError id={fup.id("agency")} message={fup.errors.agency} />
             </div>
             <div className="field">

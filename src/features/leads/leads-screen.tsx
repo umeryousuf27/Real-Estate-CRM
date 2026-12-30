@@ -12,8 +12,9 @@ import type { ActionResult } from "@/server/actions";
 import { timeAgo } from "@/server/domain/time";
 import { SOURCE_LABEL, SOURCES, STAGE_LABEL, STAGES, TEMPERATURE_LABEL, TEMPERATURES, type Stage } from "@/server/domain/types";
 import type { LeadRow } from "@/server/queries";
-import { bulkMoveAction, markVisitDoneAction, moveStageAction } from "./actions";
+import { bulkMoveAction, deleteLeadAction, markVisitDoneAction, moveStageAction } from "./actions";
 import { AddLead } from "./add-lead";
+import { LeadMenu } from "./lead-menu";
 import { activeFilters, toQuery, type View } from "./filters";
 import styles from "./leads.module.css";
 
@@ -172,6 +173,13 @@ export function LeadsScreen(props: LeadsScreenProps) {
       () => `${lead.name}: visit done, now hot`,
     );
 
+  const remove = (lead: LeadRow) => {
+    setSelected((s) => (s.has(lead.id) ? new Set([...s].filter((x) => x !== lead.id)) : s));
+    run({ ids: [lead.id], gone: true }, () => deleteLeadAction(lead.id), () => `${lead.name} deleted`);
+  };
+  // Owners and managers may delete, the same people who may assign.
+  const menu = (l: LeadRow) => <LeadMenu id={l.id} name={l.name} canDelete={canAssign} onDelete={() => remove(l)} />;
+
   const toggle = (id: string, on: boolean) =>
     setSelected((s) => {
       const next = new Set(s);
@@ -323,7 +331,7 @@ export function LeadsScreen(props: LeadsScreenProps) {
                   {canAssign && <th>Agent</th>}
                   <SortTh label="Last activity" k="recent" query={query} onSort={sortBy} />
                   <th className={styles.cAct}>
-                    <span className="sr-only">Message</span>
+                    <span className="sr-only">Message and actions</span>
                   </th>
                 </tr>
               </thead>
@@ -365,7 +373,10 @@ export function LeadsScreen(props: LeadsScreenProps) {
                     )}
                     <td className={styles.cLast}>{timeAgo(l.lastActivityAt, now)}</td>
                     <td className={styles.cAct}>
-                      <WhatsAppButton lead={l} />
+                      <div className={styles.acts}>
+                        <WhatsAppButton lead={l} />
+                        {menu(l)}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -453,6 +464,7 @@ export function LeadsScreen(props: LeadsScreenProps) {
                               </option>
                             ))}
                           </select>
+                          {menu(l)}
                           {stage === "visit_scheduled" && !l.visited && (
                             <button type="button" className={`btn ${styles.visit}`} onClick={() => visitDone(l)}>
                               Mark visit done

@@ -3,7 +3,7 @@ import { isPhone, signInAs } from "./helpers";
 
 const list = (page: Page) => page.getByRole("region", { name: "Lead list" });
 const column = (page: Page, stage: string) => page.getByRole("list", { name: stage, exact: true });
-const toast = (page: Page) => page.getByRole("status").filter({ hasText: /moved to|added to|visit done/ });
+const toast = (page: Page) => page.getByRole("status").filter({ hasText: /moved to|added to|visit done|deleted/ });
 
 /** On phones the stage, project and temperature filters sit behind the Filters button. */
 async function openFilters(page: Page) {
@@ -129,6 +129,47 @@ test("quick add creates a lead in New, and Undo removes it", async ({ page }) =>
   await expect(list(page).getByRole("link", { name, exact: true })).toBeVisible();
   await undo(page);
   await expect(list(page).getByRole("link", { name, exact: true })).toHaveCount(0);
+});
+
+test("the ⋯ menu opens details and edit, and deletes a lead with Undo", async ({ page }) => {
+  await signInAs(page);
+  await page.goto("/leads?view=list");
+  const link = (name: string) => list(page).getByRole("link", { name, exact: true });
+  const menu = page.locator("[popover]:popover-open"); // one open at a time
+
+  await page.getByRole("button", { name: "Actions for Mariam Javed" }).click();
+  await expect(menu.getByRole("link", { name: "Edit" })).toHaveAttribute("href", "/leads/lead-21/edit");
+  await menu.getByRole("link", { name: "Details" }).click();
+  await expect(page).toHaveURL(/\/leads\/lead-21$/);
+  await expect(page.getByRole("heading", { name: "Mariam Javed" })).toBeVisible();
+
+  await page.goto("/leads?view=list");
+  await page.getByRole("button", { name: "Actions for Iqra Shah" }).click();
+  await menu.getByRole("button", { name: "Delete" }).click();
+  await expect(toast(page)).toContainText("Iqra Shah deleted");
+  await expect(link("Iqra Shah")).toHaveCount(0);
+  await undo(page);
+  await expect(link("Iqra Shah")).toBeVisible();
+
+  // The board's cards carry the same menu.
+  await page.goto("/leads?view=board");
+  await page.getByRole("button", { name: "Actions for Iqra Shah" }).click();
+  await expect(menu.getByRole("button", { name: "Delete" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[popover]:popover-open")).toHaveCount(0);
+});
+
+test("agents get no Delete, and the API refuses them", async ({ page }) => {
+  const token = await signInAs(page, "kamran");
+  await page.goto("/leads?view=list");
+  await page.getByRole("button", { name: "Actions for Ayesha Khan" }).click();
+  const open = page.locator("[popover]:popover-open");
+  await expect(open.getByRole("link", { name: "Edit" })).toBeVisible();
+  await expect(open.getByRole("button", { name: "Delete" })).toHaveCount(0);
+
+  const auth = { Authorization: `Bearer ${token}` };
+  expect((await page.request.delete("/api/v1/leads/lead-1", { headers: auth })).status()).toBe(403);
+  expect((await page.request.delete("/api/v1/leads/lead-4", { headers: auth })).status()).toBe(404); // not theirs: looks missing
 });
 
 test("an agent sees only their own leads", async ({ page }) => {

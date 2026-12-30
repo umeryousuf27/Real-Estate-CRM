@@ -1,5 +1,5 @@
 import { leadInput } from "@/contracts";
-import { updateLead } from "@/server/application/leads";
+import { deleteLead, updateLead } from "@/server/application/leads";
 import { fail, ok } from "@/server/domain/result";
 import { parseBody, route } from "@/server/http";
 import { leadDetail } from "@/server/queries";
@@ -18,3 +18,6 @@ export const PATCH = route<P>(async ({ req, ctx, deps, params }) => {
   const p = await parseBody(req, leadInput);
   return p.ok ? updateLead(deps, ctx, params.id, p.data) : p.res;
 });
+
+/** DELETE /api/v1/leads/:id — owners and managers; removes its follow-ups, meetings, notes and activity. Undoable. */
+export const DELETE = route<P>(({ ctx, deps, params }) => deleteLead(deps, ctx, params.id));

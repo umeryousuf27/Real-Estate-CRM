@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { bulkMoveInput, leadInput, moveStageInput } from "@/contracts";
 import { parseInput, withViewer, type ActionResult } from "@/server/actions";
-import { bulkMoveStage, createLead, markVisitDone, moveLeadStage } from "@/server/application/leads";
+import { bulkMoveStage, createLead, deleteLead, markVisitDone, moveLeadStage } from "@/server/application/leads";
 
 const done = (res: ActionResult) => {
   if (res.ok) revalidatePath("/leads");
@@ -23,6 +23,13 @@ export async function bulkMoveAction(ids: string[], stage: string): Promise<Acti
 
 export async function markVisitDoneAction(id: string): Promise<ActionResult> {
   return done(await withViewer((ctx, d) => markVisitDone(d, ctx, id)));
+}
+
+export async function deleteLeadAction(id: string): Promise<ActionResult> {
+  const res = await withViewer((ctx, d) => deleteLead(d, ctx, id));
+  // Its follow-ups go too, so the sidebar's overdue badge and every list can change.
+  if (res.ok) revalidatePath("/", "layout");
+  return res;
 }
 
 export async function createLeadAction(input: Record<string, unknown>): Promise<ActionResult> {

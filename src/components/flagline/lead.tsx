@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { TEMPERATURE_LABEL, type Temperature } from "@/server/domain/types";
-import { FlagIcon, LockIcon } from "./icons";
+import { FlagIcon, LockIcon, WhatsAppIcon } from "./icons";
 
 /** Temperature is always a flag plus its word, in the temperature colour (Tape Colour Rule). */
 export function TempMark({ temperature, size = 18, locked = false }: { temperature: Temperature; size?: number; locked?: boolean }) {
@@ -51,15 +51,15 @@ export function LeadSummary({ lead, link = true, extra }: { lead: LeadLike; link
 }
 
 export function whatsappHref(phoneIntl: string, name: string, project: string) {
-  const text = `Assalam o Alaikum ${name}, this is Pruvia Properties about ${project}.`;
+  const text = `Assalam o Alaikum ${name}, this is Provia Properties about ${project}.`;
   return `https://wa.me/${phoneIntl}?text=${encodeURIComponent(text)}`;
 }
 
 /** Opens a WhatsApp chat with the lead. Filled when the follow-up is overdue (Ink Overdue Rule). */
 export function WhatsAppButton({ lead, urgent = false, className = "" }: { lead: { name: string; phoneIntl: string; projectName: string }; urgent?: boolean; className?: string }) {
   return (
-    <a className={`btn wa${urgent ? " primary" : ""} ${className}`} target="_blank" rel="noopener" href={whatsappHref(lead.phoneIntl, lead.name, lead.projectName)} aria-label={`WhatsApp ${lead.name}`}>
-      WhatsApp
+    <a className={`btn icon wa${urgent ? " primary" : ""} ${className}`} target="_blank" rel="noopener" href={whatsappHref(lead.phoneIntl, lead.name, lead.projectName)} aria-label={`WhatsApp ${lead.name}`} title={`WhatsApp ${lead.name}`}>
+      <WhatsAppIcon size={22} />
     </a>
   );
 }

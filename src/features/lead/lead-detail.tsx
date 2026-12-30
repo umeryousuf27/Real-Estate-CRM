@@ -326,7 +326,7 @@ export function LeadDetailView({ detail, now }: { detail: LeadDetail; now: Date 
                             <Icon />
                             <span>
                               {MEETING_TYPE_LABEL[m.type]}
-                              <small>{m.place === "office" ? "Pruvia office, Scheme 33" : `${m.projectName} site office`}</small>
+                              <small>{m.place === "office" ? "Provia office, Scheme 33" : `${m.projectName} site office`}</small>
                             </span>
                           </div>
                           <div>

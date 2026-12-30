@@ -95,6 +95,19 @@ export const leadFilters = z.object({
 });
 export type LeadFilters = z.infer<typeof leadFilters>;
 
+export const projectInput = z
+  .object({
+    name: z.string().trim().min(1, "Enter the project's name").max(80),
+    unitsTotal: z.coerce.number({ message: "Enter total units as a number" }).int("Enter a whole number").min(0, "Can't be negative").max(100000),
+    unitsAvailable: z.coerce.number({ message: "Enter available units as a number" }).int("Enter a whole number").min(0, "Can't be negative").max(100000),
+    memberIds: z.array(z.string()).default([]),
+  })
+  .refine((v) => v.unitsAvailable <= v.unitsTotal, {
+    message: "Available can't be more than total",
+    path: ["unitsAvailable"],
+  });
+export type ProjectInput = z.infer<typeof projectInput>;
+
 export const moveStageInput = z.object({ stage: z.enum(STAGES) });
 export const bulkMoveInput = z.object({ ids: z.array(z.string()).min(1), stage: z.enum(STAGES) });
 export const temperatureInput = z.object({ temperature: z.enum(TEMPERATURES) });

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { fmtLongDay } from "../../src/server/domain/time";
 import { signInAs } from "./helpers";
 
 const list = (page: Page) => page.locator("#fu-list");
@@ -60,15 +61,20 @@ test("Visit booked needs a date and books the next follow-up as a site visit", a
   await dlg.getByLabel("Date", { exact: true }).fill("");
   await dlg.getByRole("button", { name: "Complete" }).click();
   await expect(dlg.getByText("Choose when the visit is")).toBeVisible();
-  await dlg.getByLabel("Date", { exact: true }).fill("2026-12-30");
+  // A date a few days out, so it never renders as "today"/"tomorrow"; label from the app's own formatter.
+  const future = new Date();
+  future.setDate(future.getDate() + 3);
+  const ymd = `${future.getFullYear()}-${String(future.getMonth() + 1).padStart(2, "0")}-${String(future.getDate()).padStart(2, "0")}`;
+  const day = fmtLongDay(new Date(`${ymd}T15:00`));
+  await dlg.getByLabel("Date", { exact: true }).fill(ymd);
   await dlg.getByLabel("Time").fill("15:00");
   await dlg.getByRole("button", { name: "Complete" }).click();
-  await expect(toast(page)).toContainText("Done. Next: site visit Wednesday 30 December, 3:00 pm");
+  await expect(toast(page)).toContainText(`Done. Next: site visit ${day}, 3:00 pm`);
   await tab(page, "Upcoming").click();
   const visit = row(page, "Ayesha Khan");
   await expect(visit).toContainText("Site visit");
   await expect(visit).toContainText("3:00 pm");
-  await expect(list(page).getByText("Wednesday 30 December")).toBeVisible();
+  await expect(list(page).getByText(day)).toBeVisible();
   await toast(page).getByRole("button", { name: "Undo" }).click();
   await expect(row(page, "Ayesha Khan")).toHaveCount(0);
   await tab(page, "Overdue").click();

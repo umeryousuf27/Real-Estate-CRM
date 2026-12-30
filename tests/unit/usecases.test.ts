@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { leadInput } from "@/contracts";
+import { leadInput, projectInput } from "@/contracts";
+import { createProject, updateProject } from "@/server/application/projects";
 import { createAgencyWithOwner, signIn, undoChange } from "@/server/application/auth";
-import { bulkMoveStage, checkPhone, createLead, markVisitDone, moveLeadStage, setTemperature, updateLead } from "@/server/application/leads";
+import { bulkMoveStage, checkPhone, createLead, deleteLead, markVisitDone, moveLeadStage, setTemperature, updateLead } from "@/server/application/leads";
 import { bookMeeting, cancelMeeting, completeFollowUp, markMeetingDone, scheduleFollowUp } from "@/server/application/schedule";
 import { DEMO_PASSWORD, DEMO_USERS } from "@/server/infrastructure/seed";
-import { dashboardSummary, followUpBoard, leadDetail, leadRows } from "@/server/queries";
+import { dashboardSummary, followUpBoard, leadDetail, leadRows, projectRows } from "@/server/queries";
 import { NOW, kamran, owner, setup } from "./helpers";
 
 const newLead = (over: Record<string, unknown> = {}) =>
@@ -73,6 +74,49 @@ describe("leads", () => {
     expect(bad.success).toBe(false);
     const r = updateLead(d, kamran, "lead-1", newLead({ name: "Ayesha K", phone: "0300 555 0142", assignedTo: "user-zainab" }));
     expect(r.ok && r.value.value.assignedTo).toBe("user-kamran");
+  });
+
+  it("delete: owners only, takes the lead's follow-ups and meetings with it, undo brings all back", () => {
+    const d = setup();
+    const owned = (id: string) => (["followUps", "meetings", "notes", "activities"] as const).map((t) => d.db.list(t).filter((r) => r.leadId === id).length);
+    const before = owned("lead-4");
+    expect(before[0]).toBeGreaterThan(0);
+    expect(deleteLead(d, kamran, "lead-1")).toMatchObject({ ok: false, error: { code: "forbidden" } });
+    const r = deleteLead(d, owner, "lead-4");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(d.db.get("leads", "lead-4")).toBeUndefined();
+    expect(owned("lead-4")).toEqual([0, 0, 0, 0]);
+    expect(undoChange(d, owner, r.value.undoId).ok).toBe(true);
+    expect(d.db.get("leads", "lead-4")?.name).toBe("Sana Tariq");
+    expect(owned("lead-4")).toEqual(before);
+  });
+});
+
+describe("projects", () => {
+  it("creates a project with units and team; agents can't; available can't exceed total; name is unique", () => {
+    const d = setup();
+    expect(createProject(d, kamran, { name: "New Tower", unitsTotal: 50, unitsAvailable: 10, memberIds: [] })).toMatchObject({ ok: false, error: { code: "forbidden" } });
+    const bad = projectInput.safeParse({ name: "X", unitsTotal: 10, unitsAvailable: 20, memberIds: [] });
+    expect(bad.success).toBe(false);
+    const dupe = createProject(d, owner, { name: "Chapal Courtyard 3", unitsTotal: 10, unitsAvailable: 5, memberIds: [] });
+    expect(dupe).toMatchObject({ ok: false, error: { code: "conflict" } });
+    const r = createProject(d, owner, { name: "New Tower", unitsTotal: 50, unitsAvailable: 10, memberIds: ["user-kamran", "not-a-user"] });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.value).toMatchObject({ name: "New Tower", unitsTotal: 50, unitsAvailable: 10, memberIds: ["user-kamran"] });
+    const row = projectRows(d, owner).find((p) => p.name === "New Tower")!;
+    expect(row).toMatchObject({ unitsAvailable: 10, unitsSold: 40, leadCount: 0 });
+    expect(row.members.map((m) => m.name)).toEqual(["Kamran"]);
+  });
+
+  it("updates a project's units and team", () => {
+    const d = setup();
+    const r = updateProject(d, owner, "proj-cc3", { name: "Chapal Courtyard 3", unitsTotal: 120, unitsAvailable: 20, memberIds: ["user-usman"] });
+    expect(r.ok).toBe(true);
+    const row = projectRows(d, owner).find((p) => p.id === "proj-cc3")!;
+    expect(row).toMatchObject({ unitsAvailable: 20, unitsSold: 100 });
+    expect(row.members.map((m) => m.name)).toEqual(["Usman"]);
   });
 });
 

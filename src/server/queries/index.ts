@@ -267,6 +267,38 @@ export function dashboardSummary(deps: Deps, ctx: Ctx): DashboardSummary {
   };
 }
 
+export interface ProjectRow {
+  id: string;
+  name: string;
+  unitsTotal: number;
+  unitsAvailable: number;
+  unitsSold: number;
+  members: { id: string; name: string }[];
+  leadCount: number;
+}
+
+/** Inventory board: each project with its units and the team working on it. All roles can view; agents' leadCount counts only their own leads. */
+export function projectRows(deps: Deps, ctx: Ctx): ProjectRow[] {
+  const users = new Map(deps.db.list("users", ctx.agencyId).map((u) => [u.id, u.name]));
+  const leads = visibleLeads(deps, ctx);
+  return deps.db
+    .list("projects", ctx.agencyId)
+    .map((p) => {
+      const total = p.unitsTotal ?? 0;
+      const available = Math.min(p.unitsAvailable ?? 0, total);
+      return {
+        id: p.id,
+        name: p.name,
+        unitsTotal: total,
+        unitsAvailable: available,
+        unitsSold: Math.max(0, total - available),
+        members: (p.memberIds ?? []).filter((id) => users.has(id)).map((id) => ({ id, name: users.get(id)! })),
+        leadCount: leads.filter((l) => l.projectId === p.id).length,
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export function selectOptions(deps: Deps, ctx: Ctx) {
   return {
     projects: deps.db.list("projects", ctx.agencyId).map((p) => ({ id: p.id, name: p.name })).sort((a, b) => a.name.localeCompare(b.name)),
