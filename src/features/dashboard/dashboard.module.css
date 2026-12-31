@@ -13,6 +13,12 @@
 .date {
   color: var(--muted);
 }
+/* The pipeline is the dashboard's hero: a faint gold sheen in the corner. */
+.pipeline {
+  background:
+    linear-gradient(150deg, rgba(212, 175, 55, 0.08), transparent 46%),
+    var(--surface);
+}
 
 .figures {
   display: flex;

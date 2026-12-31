@@ -37,7 +37,7 @@ export function ProjectsScreen({ rows, agencyName, canManage, team }: ProjectsSc
           <p className={styles.sub}>{agencyName}</p>
         </div>
         {canManage && (
-          <button type="button" className="btn primary" onClick={() => setEditing({ project: null })}>
+          <button type="button" className="btn primary fab" onClick={() => setEditing({ project: null })}>
             Add project
           </button>
         )}

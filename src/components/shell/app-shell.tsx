@@ -1,9 +1,9 @@
 import { BrandFlag } from "@/components/flagline/icons";
-import { ThemeToggle } from "@/components/flagline/theme-toggle";
 import { ToastProvider } from "@/components/flagline/toast";
 import { signOutAction } from "@/features/auth/actions";
 import { MoreMenu, SideNav } from "./nav";
 import styles from "./shell.module.css";
+import { AccountMenu, CollapseToggle } from "./topbar";
 
 export interface ShellViewer {
   userName: string;
@@ -15,49 +15,39 @@ export interface ShellViewer {
 const ROLE = { owner: "Owner", manager: "Manager", agent: "Agent" } as Record<string, string>;
 
 /**
- * Every signed-in page: a left sidebar on desktop (icon rail on tablets) that leads to each section,
- * and a bottom bar on phones. Pages render their own title and actions inside <main>.
+ * Every signed-in page: a left sidebar (icon rail on tablets or when collapsed) that leads to each section,
+ * a top bar with the collapse toggle and account menu, and a bottom bar on phones.
  */
-export function AppShell({ viewer, children }: { viewer: ShellViewer; children: React.ReactNode }) {
+export function AppShell({ viewer, collapsed, children }: { viewer: ShellViewer; collapsed?: boolean; children: React.ReactNode }) {
   return (
     <ToastProvider>
-      <div className={styles.shell}>
+      <div className={styles.shell} data-shell data-collapsed={collapsed ? "true" : "false"}>
         <aside className={styles.sidebar} aria-label="Sidebar">
-          <a href="/dashboard" className={styles.brand} aria-label="Provia, go to dashboard">
-            <BrandFlag />
-            <span className={styles.word}>PROVIA</span>
-          </a>
+          <div className={styles.sidebarHead}>
+            <a href="/dashboard" className={styles.brand} aria-label="Provia, go to dashboard">
+              <BrandFlag />
+              <span className={styles.word}>PROVIA</span>
+            </a>
+            <CollapseToggle />
+          </div>
           <p className={styles.agency}>{viewer.agencyName}</p>
           <SideNav overdue={viewer.overdue} />
-          <div className={styles.foot}>
-            <p className={styles.user}>
-              <strong>{viewer.userName}</strong>
-              <span>{ROLE[viewer.role] ?? viewer.role}</span>
-            </p>
-            <div className={styles.footBtns}>
-              <ThemeToggle className={`btn small ${styles.footBtn}`} />
-              <form action={signOutAction}>
-                <button type="submit" className={`btn small quiet ${styles.footBtn}`}>
-                  Sign out
-                </button>
-              </form>
-            </div>
-          </div>
         </aside>
 
         <header className={styles.topbar}>
-          <a href="/dashboard" className={styles.brand} aria-label="Provia, go to dashboard">
+          <a href="/dashboard" className={`${styles.brand} ${styles.topBrand}`} aria-label="Provia, go to dashboard">
             <BrandFlag />
             <span className={styles.word}>PROVIA</span>
           </a>
-          <ThemeToggle className="btn small" />
+          <span className={styles.spacer} />
+          <AccountMenu userName={viewer.userName} role={ROLE[viewer.role] ?? viewer.role} signOut={signOutAction} />
         </header>
 
         <main className={styles.main} id="main">
           <div className={styles.content}>{children}</div>
         </main>
 
-        <MoreMenu overdue={viewer.overdue} userName={viewer.userName} role={ROLE[viewer.role] ?? viewer.role} agencyName={viewer.agencyName} signOut={signOutAction} />
+        <MoreMenu overdue={viewer.overdue} />
       </div>
     </ToastProvider>
   );

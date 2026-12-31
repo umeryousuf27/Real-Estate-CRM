@@ -79,7 +79,7 @@ export function Dashboard({ view, agencyName }: { view: DashView; agencyName: st
           <h1 className="h1">Today at {agencyName}</h1>
           <p className={styles.date}>{view.date}</p>
         </div>
-        <Link href="/leads/new" className="btn primary">
+        <Link href="/leads/new" className="btn primary fab">
           Add lead
         </Link>
       </div>
@@ -90,7 +90,7 @@ export function Dashboard({ view, agencyName }: { view: DashView; agencyName: st
         <Figure href="/meetings" n={view.visitsToday} label="Visits today" />
       </section>
 
-      <section className="panel" aria-labelledby="pipeline">
+      <section className={`panel ${styles.pipeline}`} aria-labelledby="pipeline">
         <div className={`panel-head ${styles.head}`}>
           <h2 className="h2" id="pipeline">
             Pipeline

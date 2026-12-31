@@ -11,6 +11,7 @@ import {
   type Lead,
   type Meeting,
   type Outcome,
+  type Role,
   type Stage,
   type Temperature,
 } from "../domain/types";
@@ -297,6 +298,30 @@ export function projectRows(deps: Deps, ctx: Ctx): ProjectRow[] {
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export interface SettingsView {
+  me: { name: string; email: string; phone: string; role: Role };
+  agency: { name: string; phone: string };
+  team: { id: string; name: string; email: string; role: Role; leadCount: number }[];
+  canEditAgency: boolean;
+}
+
+/** The settings screen: the signed-in user, their agency, and the whole team with lead counts. */
+export function settingsView(deps: Deps, ctx: Ctx): SettingsView {
+  const agency = deps.db.get("agencies", ctx.agencyId);
+  const me = deps.db.get("users", ctx.userId);
+  const leads = deps.db.list("leads", ctx.agencyId);
+  const team = deps.db
+    .list("users", ctx.agencyId)
+    .map((u) => ({ id: u.id, name: u.name, email: u.email, role: u.role, leadCount: leads.filter((l) => l.assignedTo === u.id).length }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return {
+    me: { name: me?.name ?? "", email: me?.email ?? "", phone: me?.phone ? displayPhone(me.phone) : "", role: ctx.role },
+    agency: { name: agency?.name ?? "", phone: agency ? displayPhone(agency.phone) : "" },
+    team,
+    canEditAgency: ctx.role === "owner",
+  };
 }
 
 export function selectOptions(deps: Deps, ctx: Ctx) {

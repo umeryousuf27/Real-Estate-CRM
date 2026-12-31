@@ -38,6 +38,18 @@ export function Pin({ className, style }: { className?: string; style?: React.CS
   );
 }
 
+export const PanelIcon = ({ size = 18, className }: P) => (
+  <svg {...base(size)} className={className}>
+    <rect x="2" y="3" width="12" height="10" rx="1.5" />
+    <path d="M6 3v10" />
+  </svg>
+);
+export const SettingsIcon = ({ size = 18, className }: P) => (
+  <svg {...base(size)} className={className}>
+    <circle cx="8" cy="8" r="2.2" />
+    <path d="M8 1.5v1.4M8 13.1v1.4M14.5 8h-1.4M2.9 8H1.5M12.6 3.4l-1 1M4.4 11.6l-1 1M12.6 12.6l-1-1M4.4 4.4l-1-1" />
+  </svg>
+);
 export const BuildingIcon = ({ size = 18, className }: P) => (
   <svg {...base(size)} className={className}>
     <path d="M2.5 14h11" />

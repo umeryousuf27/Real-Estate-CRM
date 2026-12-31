@@ -230,6 +230,16 @@ textarea {
   padding: 0 10px;
   font-size: 13px;
 }
+/* Floating primary action, bottom-right (clears the phone bottom nav in the media query below). */
+.fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 20;
+  min-height: 48px;
+  padding: 0 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
 
 /* ---------- Surfaces ---------- */
 .panel {
@@ -651,5 +661,9 @@ dialog.sheet {
   }
   .toast {
     bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  .fab {
+    right: 16px;
+    bottom: calc(76px + env(safe-area-inset-bottom) + 12px);
   }
 }

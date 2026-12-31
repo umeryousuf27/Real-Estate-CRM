@@ -2,8 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
-import { BuildingIcon, CalendarIcon, ClockIcon, MoreIcon, PeopleIcon, TapeIcon } from "@/components/flagline/icons";
-import { ThemeToggle } from "@/components/flagline/theme-toggle";
+import { BuildingIcon, CalendarIcon, ClockIcon, MoreIcon, PeopleIcon, SettingsIcon, TapeIcon } from "@/components/flagline/icons";
 import styles from "./shell.module.css";
 
 export const NAV = [
@@ -12,6 +11,7 @@ export const NAV = [
   { href: "/follow-ups", label: "Follow-ups", Icon: ClockIcon },
   { href: "/meetings", label: "Meetings", Icon: CalendarIcon },
   { href: "/projects", label: "Projects", Icon: BuildingIcon },
+  { href: "/settings", label: "Settings", Icon: SettingsIcon },
 ] as const;
 
 // The phone bottom bar fits four sections plus More; anything past the fourth lives in the More sheet.
@@ -43,8 +43,8 @@ export function SideNav({ overdue }: { overdue: number }) {
   );
 }
 
-/** Phone bottom bar: the four sections plus More (theme, account, sign out) in a sheet. */
-export function MoreMenu({ overdue, userName, role, agencyName, signOut }: { overdue: number; userName: string; role: string; agencyName: string; signOut: () => Promise<void> }) {
+/** Phone bottom bar: the four main sections plus More (the remaining sections) in a sheet. */
+export function MoreMenu({ overdue }: { overdue: number }) {
   const path = usePathname();
   const sheet = useRef<HTMLDialogElement>(null);
   return (
@@ -68,11 +68,8 @@ export function MoreMenu({ overdue, userName, role, agencyName, signOut }: { ove
       </nav>
       <dialog ref={sheet} className="dlg sheet" aria-labelledby="more-title" onClick={(e) => e.target === sheet.current && sheet.current?.close()}>
         <h2 id="more-title" className="h2">
-          {agencyName}
+          More
         </h2>
-        <p className="muted" style={{ marginTop: 4 }}>
-          {userName} · {role}
-        </p>
         <div className={styles.sheetBtns}>
           {EXTRA.map(({ href, label, Icon }) => (
             <Link key={href} href={href} className="btn" style={{ width: "100%", justifyContent: "flex-start" }} aria-current={isCurrent(path, href) ? "page" : undefined} onClick={() => sheet.current?.close()}>
@@ -80,12 +77,6 @@ export function MoreMenu({ overdue, userName, role, agencyName, signOut }: { ove
               {label}
             </Link>
           ))}
-          <ThemeToggle className="btn" />
-          <form action={signOut}>
-            <button type="submit" className="btn" style={{ width: "100%" }}>
-              Sign out
-            </button>
-          </form>
           <button type="button" className="btn quiet" onClick={() => sheet.current?.close()}>
             Close
           </button>

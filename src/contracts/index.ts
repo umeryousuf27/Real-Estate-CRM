@@ -95,6 +95,23 @@ export const leadFilters = z.object({
 });
 export type LeadFilters = z.infer<typeof leadFilters>;
 
+export const profileInput = z.object({
+  name: z.string().trim().min(1, "Enter your name").max(60),
+  phone: z
+    .string()
+    .trim()
+    .max(20)
+    .optional()
+    .transform((v) => (v ? v : undefined)),
+});
+export type ProfileInput = z.infer<typeof profileInput>;
+
+export const agencyInput = z.object({
+  name: z.string().trim().min(1, "Enter your agency's name").max(80),
+  phone: z.string().trim().min(1, "Enter a mobile number"),
+});
+export type AgencyInput = z.infer<typeof agencyInput>;
+
 export const projectInput = z
   .object({
     name: z.string().trim().min(1, "Enter the project's name").max(80),
