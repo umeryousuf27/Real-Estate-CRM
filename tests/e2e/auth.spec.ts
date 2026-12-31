@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { DEMO_PASSWORD, DEMO_USERS } from "../../src/server/infrastructure/seed";
-import { isPhone, signInAs } from "./helpers";
+import { signInAs } from "./helpers";
 
 // Both forms stay mounted (the hidden one keeps its values), so pick the visible field.
 const field = (page: Page, label: string) => page.getByLabel(label, { exact: true }).filter({ visible: true });
@@ -13,8 +13,9 @@ test("signs in with the demo owner through the form, then signs out", async ({ p
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard/, { timeout: 20_000 }); // first dev compile of the dashboard is slow
 
-  if (isPhone(page)) await page.getByRole("button", { name: "More" }).click();
-  await page.getByRole("button", { name: "Sign out" }).filter({ visible: true }).click();
+  // Sign out lives in the top-bar account menu on every viewport.
+  await page.getByRole("button", { name: "Account" }).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login/);
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/login/);

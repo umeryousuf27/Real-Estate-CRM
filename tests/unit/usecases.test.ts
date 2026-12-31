@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { leadInput, projectInput } from "@/contracts";
 import { createProject, updateProject } from "@/server/application/projects";
+import { updateAgency, updateProfile } from "@/server/application/settings";
 import { createAgencyWithOwner, signIn, undoChange } from "@/server/application/auth";
 import { bulkMoveStage, checkPhone, createLead, deleteLead, markVisitDone, moveLeadStage, setTemperature, updateLead } from "@/server/application/leads";
 import { bookMeeting, cancelMeeting, completeFollowUp, markMeetingDone, scheduleFollowUp } from "@/server/application/schedule";
 import { DEMO_PASSWORD, DEMO_USERS } from "@/server/infrastructure/seed";
-import { dashboardSummary, followUpBoard, leadDetail, leadRows, projectRows } from "@/server/queries";
+import { dashboardSummary, followUpBoard, leadDetail, leadRows, projectRows, settingsView } from "@/server/queries";
 import { NOW, kamran, owner, setup } from "./helpers";
 
 const newLead = (over: Record<string, unknown> = {}) =>
@@ -117,6 +118,34 @@ describe("projects", () => {
     const row = projectRows(d, owner).find((p) => p.id === "proj-cc3")!;
     expect(row).toMatchObject({ unitsAvailable: 20, unitsSold: 100 });
     expect(row.members.map((m) => m.name)).toEqual(["Usman"]);
+  });
+});
+
+describe("settings", () => {
+  it("updates your profile name and normalizes the phone; email is unchanged", () => {
+    const d = setup();
+    const r = updateProfile(d, kamran, { name: "Kamran Ali", phone: "0300 111 2233" });
+    expect(r.ok).toBe(true);
+    const u = d.db.get("users", "user-kamran")!;
+    expect(u).toMatchObject({ name: "Kamran Ali", phone: "923001112233", email: "kamran@pruvia.test" });
+  });
+
+  it("only the owner can edit the agency", () => {
+    const d = setup();
+    expect(updateAgency(d, kamran, { name: "X", phone: "0300 1234567" })).toMatchObject({ ok: false, error: { code: "forbidden" } });
+    const r = updateAgency(d, owner, { name: "Provia Properties Pvt", phone: "0301 2345678" });
+    expect(r.ok).toBe(true);
+    expect(d.db.get("agencies", "agency-pruvia")).toMatchObject({ name: "Provia Properties Pvt", phone: "923012345678" });
+  });
+
+  it("settingsView lists the team with lead counts and the agency edit flag", () => {
+    const d = setup();
+    const ownerView = settingsView(d, owner);
+    expect(ownerView.canEditAgency).toBe(true);
+    expect(ownerView.team.length).toBe(5);
+    const kamranRow = ownerView.team.find((m) => m.name === "Kamran")!;
+    expect(kamranRow.leadCount).toBeGreaterThan(0);
+    expect(settingsView(d, kamran).canEditAgency).toBe(false);
   });
 });
 

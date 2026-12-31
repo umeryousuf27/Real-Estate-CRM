@@ -1,31 +1,30 @@
 ---
-name: Pruvia CRM
-description: "Flag Line: a site-survey CRM on concrete ground, where flag-tape colours say how hot a lead is."
+name: Provia CRM
+description: "Midnight & Gilt: a black-and-gold luxury CRM from the Provia brand card, where gold marks what you can do and flag colours say how hot a lead is. Dark is the default theme; an optional daytime light theme follows."
 colors:
-  concrete-ground: "#D9D2C4"
-  chalk-surface: "#F2EEE4"
-  survey-ink: "#1C1A16"
-  dust-muted: "#554E42"
-  ruled-line: "#C9C1B0"
-  control-edge: "#746B58"
-  action-blue: "#0A6BAA"
-  on-action: "#FFFFFF"
-  tape-pink-hot: "#B81F6A"
-  tape-orange-warm: "#AD430B"
-  tape-blue-cold: "#2F5A86"
-  lime-pin: "#A8C020"
-  night-ground: "#14120F"
-  night-surface: "#1F1C17"
-  night-ink: "#F2EEE4"
-  night-muted: "#A59B8B"
-  night-line: "#38332A"
-  night-control-edge: "#7A7262"
-  night-action-blue: "#0C93E7"
-  night-on-action: "#06121C"
-  night-hot: "#FF62AE"
-  night-warm: "#FF8A45"
-  night-cold: "#7FB4E4"
-  night-lime-pin: "#C7E63B"
+  ground: "#0D0D0D"
+  surface: "#1A1A1A"
+  elevated: "#242424"
+  ink: "#F5F1E6"
+  muted: "#9A917F"
+  line: "#2B2A26"
+  control-edge: "#534C3B"
+  gold-action: "#D4AF37"
+  on-action: "#0D0D0D"
+  whatsapp-green: "#4CAF6A"
+  hot: "#FF6B81"
+  warm: "#E8933F"
+  cold: "#6AA6E0"
+  gold-pin: "#D4AF37"
+  light-ground: "#FAF8F3"
+  light-surface: "#FFFFFF"
+  light-ink: "#1A1A1A"
+  light-muted: "#6B6456"
+  light-line: "#E4DCC8"
+  light-action: "#8A6D1A"
+  light-hot: "#C62F52"
+  light-warm: "#B4651A"
+  light-cold: "#2F5A86"
 typography:
   stage-numeral:
     fontFamily: "Oswald, sans-serif"
@@ -43,10 +42,10 @@ typography:
     fontWeight: 600
     lineHeight: 1.2
   wordmark:
-    fontFamily: "Oswald, sans-serif"
-    fontSize: "22px"
+    fontFamily: "Cormorant Garamond, Georgia, serif"
+    fontSize: "23px"
     fontWeight: 600
-    letterSpacing: "0.02em"
+    letterSpacing: "0.14em"
   title:
     fontFamily: "IBM Plex Sans, system-ui, sans-serif"
     fontSize: "15px"
@@ -129,7 +128,7 @@ components:
 
 ## Overview
 
-**Creative North Star: "Flag Line"**
+**Creative North Star: "Midnight & Gilt"**
 
 The interface reads like a staked-out building plot: concrete ground by day, floodlit charcoal by night, with flagging tape marking what matters. The pipeline is a measured tape, not a chart. Stage counts are large condensed numerals standing on tick marks and ruled baselines, so totals read in under a second.
 
@@ -152,7 +151,7 @@ Warm mineral neutrals carry the page; saturated colour is reserved for meaning a
 - **Action Blue** (`action-blue`, `night-action-blue`): primary buttons, WhatsApp buttons, focus ring, input caret and the current-page line in the nav. Night uses the brand blue as committed; day darkens it for contrast on the light neutrals.
 
 ### Secondary
-- **Lime Pin** (`lime-pin`, `night-lime-pin`): the pin over the focus stage. It also fills the flag in the wordmark and the text selection. The pin and wordmark flag are outlined in ink.
+- **Gold Pin** (`gold-pin`): the gold pin over the focus stage. It also tints the text selection. The brand mark is a solid-gold house.
 
 ### Tertiary
 - **Tape Pink** (`tape-pink-hot`, `night-hot`): hot lead.
@@ -176,7 +175,7 @@ Warm mineral neutrals carry the page; saturated colour is reserved for meaning a
 
 **The Ink Overdue Rule.** Overdue is shown by ink weight (600) plus the clock icon, never by a colour. On an overdue row the WhatsApp button also becomes filled Action Blue, because it is the action to take.
 
-**The Blue Acts Rule.** Action Blue marks what the user can do, plus focus and current location. It never describes a lead.
+**The Gold Acts Rule.** Action Gold marks what the user can do, plus focus and current location. It never describes a lead. WhatsApp stays green.
 
 **The Focus Pin Rule.** The lime pin sits over exactly one stage, the one whose leads are listed. On the Follow-ups day tape and the Meetings calendar it marks now; on the Meetings week strip it marks the day being listed.
 
@@ -199,7 +198,7 @@ Warm mineral neutrals carry the page; saturated colour is reserved for meaning a
 
 ### Named Rules
 
-**The Numeral Rule.** Oswald is for counts, the page title and the wordmark. Everything read as a sentence or pressed as a control is IBM Plex Sans.
+**The Numeral Rule.** Oswald is for counts and the page title; the wordmark is Cormorant Garamond serif. Everything read as a sentence or pressed as a control is IBM Plex Sans.
 
 ## Layout
 
@@ -308,4 +307,4 @@ One ease, `cubic-bezier(.16,1,.3,1)`. The focus pin glides 420ms between stages;
 - **Don't** colour overdue text.
 - **Don't** build white-card SaaS dashboard grids; figures sit on the ground and the pipeline is a tape, not a chart.
 - **Don't** add drop shadows.
-- **Don't** use lime for buttons, status or temperature.
+- **Don't** use gold for temperature or as a decorative fill; gold is for actions, focus and current location.
