@@ -17,7 +17,10 @@ export function deps(): Deps {
   if (!g.__pruvia) {
     const url = process.env.DATABASE_URL;
     if (url) {
-      const sql = postgres(url, { prepare: false, ssl: "require", max: 5, idle_timeout: 20 });
+      // Serverless + Supabase transaction pooler: no prepared statements, a small pool, and a short
+      // connect timeout so a bad connection errors fast instead of hanging to a 504. Deploy region is
+      // pinned to fra1 (vercel.json) to sit next to the eu-central-1 database.
+      const sql = postgres(url, { prepare: false, ssl: "require", max: 3, idle_timeout: 20, connect_timeout: 10 });
       g.__pruvia = { db: new PgStore(sql), passwords: scryptHasher, mailer: consoleMailer };
     } else {
       const db = new MemoryStore();
