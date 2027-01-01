@@ -43,8 +43,9 @@ export interface LeadRow extends LeadSummary {
 }
 
 async function names(deps: Deps, ctx: Ctx) {
-  const projects = new Map((await deps.db.list("projects", ctx.agencyId)).map((p) => [p.id, p.name]));
-  const users = new Map((await deps.db.list("users", ctx.agencyId)).map((u) => [u.id, u.name]));
+  const [projectList, userList] = await Promise.all([deps.db.list("projects", ctx.agencyId), deps.db.list("users", ctx.agencyId)]);
+  const projects = new Map(projectList.map((p) => [p.id, p.name]));
+  const users = new Map(userList.map((u) => [u.id, u.name]));
   return { project: (id: string) => projects.get(id) ?? "Unknown project", user: (id: string) => users.get(id) ?? "Unknown" };
 }
 
@@ -325,6 +326,25 @@ export async function selectOptions(deps: Deps, ctx: Ctx) {
       .map((u) => ({ id: u.id, name: u.name, role: u.role }))
       .sort((a, b) => a.name.localeCompare(b.name)),
   };
+}
+
+/**
+ * Fire every agency table in one parallel batch to warm PgStore's per-request read cache, so the read
+ * models below resolve from cache instead of paying a separate DB round-trip each. Called once per request
+ * (the app layout). Harmless with the in-memory store. Results are ignored; the cache is the point.
+ */
+export async function prewarm(deps: Deps, ctx: Ctx): Promise<void> {
+  await Promise.all([
+    deps.db.get("agencies", ctx.agencyId),
+    deps.db.get("users", ctx.userId),
+    deps.db.list("users", ctx.agencyId),
+    deps.db.list("projects", ctx.agencyId),
+    deps.db.list("leads", ctx.agencyId),
+    deps.db.list("followUps", ctx.agencyId),
+    deps.db.list("meetings", ctx.agencyId),
+    deps.db.list("activities", ctx.agencyId),
+    deps.db.list("notes", ctx.agencyId),
+  ]);
 }
 
 export { dayKey };

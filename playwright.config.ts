@@ -18,5 +18,8 @@ export default defineConfig({
     url: `http://localhost:${PORT}/login`,
     reuseExistingServer: true,
     timeout: 180_000,
+    // E2E runs against the seeded in-memory store, never the real database: blank DATABASE_URL so
+    // container.ts picks MemoryStore (an empty value is set in process.env, which Next won't override).
+    env: { DATABASE_URL: "" },
   },
 });

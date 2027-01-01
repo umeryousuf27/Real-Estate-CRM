@@ -635,6 +635,12 @@ dialog.sheet {
   line-height: 0;
   color: var(--action);
 }
+/* Centres the loader in the visible content area (allows for the top bar and, on phones, the bottom bar). */
+.page-loader {
+  display: grid;
+  place-items: center;
+  min-height: calc(100dvh - 140px);
+}
 .sand-loader .sand-glass {
   transform-box: fill-box;
   transform-origin: center;

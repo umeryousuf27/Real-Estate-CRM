@@ -1,5 +1,6 @@
 import "server-only";
 import { randomBytes, randomUUID } from "node:crypto";
+import { cache } from "react";
 import type postgres from "postgres";
 import type { DataStore, TableName, Tables, Tx } from "../application/ports";
 import type { User } from "../domain/types";
@@ -36,17 +37,27 @@ export class PgStore implements DataStore {
     return randomUUID();
   }
 
-  async get<K extends TableName>(table: K, id: string): Promise<Tables[K] | undefined> {
+  // Per-request read memoization: read models re-read the same tables many times in one request
+  // (the dashboard alone lists "leads" ~5×). React cache() dedupes identical reads within a request.
+  // Writes go through transaction()/undo, which are uncached and always hit the database.
+  private cachedGet = cache(async (table: TableName, id: string): Promise<unknown> => {
     const rows = await this.sql<{ data: unknown }[]>`select data from app_rows where table_name = ${table} and id = ${id}`;
-    return rows.length ? (revive(rows[0].data) as Tables[K]) : undefined;
-  }
-
-  async list<K extends TableName>(table: K, agencyId?: string): Promise<Tables[K][]> {
+    return rows.length ? revive(rows[0].data) : undefined;
+  });
+  private cachedList = cache(async (table: TableName, agencyId?: string): Promise<unknown[]> => {
     const rows =
       agencyId === undefined || table === "agencies"
         ? await this.sql<{ data: unknown }[]>`select data from app_rows where table_name = ${table}`
         : await this.sql<{ data: unknown }[]>`select data from app_rows where table_name = ${table} and agency_id = ${agencyId}`;
-    return rows.map((r) => revive(r.data) as Tables[K]);
+    return rows.map((r) => revive(r.data));
+  });
+
+  async get<K extends TableName>(table: K, id: string): Promise<Tables[K] | undefined> {
+    return (await this.cachedGet(table, id)) as Tables[K] | undefined;
+  }
+
+  async list<K extends TableName>(table: K, agencyId?: string): Promise<Tables[K][]> {
+    return (await this.cachedList(table, agencyId)) as Tables[K][];
   }
 
   async findUserByEmail(email: string): Promise<User | undefined> {

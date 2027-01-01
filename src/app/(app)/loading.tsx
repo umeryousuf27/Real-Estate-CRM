@@ -4,11 +4,8 @@ import { SandLoader } from "@/components/flagline/sand-loader";
 // Covers every (app) page; it renders inside the already-painted AppShell.
 export default function Loading() {
   return (
-    <div style={{ display: "grid", placeItems: "center", gap: 12, minHeight: "50vh" }}>
+    <div className="page-loader">
       <SandLoader size={48} />
-      <span className="note" aria-hidden>
-        Loading…
-      </span>
     </div>
   );
 }
