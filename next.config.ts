@@ -5,6 +5,8 @@ import type { NextConfig } from "next";
 // The dev badge sits bottom-left, on top of the phone bottom bar.
 const nextConfig: NextConfig = {
   devIndicators: false,
+  // The Postgres driver is a Node library; keep it external so the server bundle loads it at runtime.
+  serverExternalPackages: ["postgres"],
   // The service worker must never be cached by the browser, or users get stuck on an old one.
   async headers() {
     return [
