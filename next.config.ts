@@ -5,6 +5,18 @@ import type { NextConfig } from "next";
 // The dev badge sits bottom-left, on top of the phone bottom bar.
 const nextConfig: NextConfig = {
   devIndicators: false,
+  // The service worker must never be cached by the browser, or users get stuck on an old one.
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        ],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {
