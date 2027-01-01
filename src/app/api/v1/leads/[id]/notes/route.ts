@@ -7,8 +7,8 @@ import { leadDetail } from "@/server/queries";
 type P = { id: string };
 
 /** GET /api/v1/leads/:id/notes — newest first. */
-export const GET = route<P>(({ ctx, deps, params }) => {
-  const d = leadDetail(deps, ctx, params.id);
+export const GET = route<P>(async ({ ctx, deps, params }) => {
+  const d = await leadDetail(deps, ctx, params.id);
   return d ? ok(d.notes) : fail("not_found", "That lead doesn't exist or isn't assigned to you");
 });
 

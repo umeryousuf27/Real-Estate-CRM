@@ -7,5 +7,6 @@ export const metadata = { title: "Add lead" };
 
 export default async function Page() {
   const v = await requireViewer();
-  return <LeadForm options={selectOptions(deps(), v.ctx)} viewer={{ id: v.user.id, role: v.user.role }} />;
+  const options = await selectOptions(deps(), v.ctx);
+  return <LeadForm options={options} viewer={{ id: v.user.id, role: v.user.role }} />;
 }

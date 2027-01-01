@@ -136,7 +136,8 @@ export function seedDemo(store: MemoryStore, hasher: PasswordHasher, now: Date) 
     return f;
   };
   const mt = (lead: number, type: Meeting["type"], startsAt: Date, durationMin = 60, extra: Partial<Meeting> = {}) => {
-    const project = store.get("leads", `lead-${lead}`)!.projectId;
+    // Resolve the lead's project from the seed table (the store's get is async now; seeding stays synchronous).
+    const project = P[LEADS.find((l) => l[0] === lead)![3] as keyof typeof P];
     const m: Meeting = {
       id: id("mt"),
       agencyId: AGENCY,

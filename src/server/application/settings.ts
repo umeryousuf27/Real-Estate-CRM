@@ -10,8 +10,8 @@ export type SafeUser = Omit<User, "passwordHash">;
 const PHONE_ERR = { phone: "Enter a mobile number like 300 1234567" };
 
 /** Any signed-in user may edit their own name and mobile number. */
-export function updateProfile(deps: Deps, ctx: Ctx, input: ProfileInput): Result<Changed<SafeUser>> {
-  const user = deps.db.get("users", ctx.userId);
+export async function updateProfile(deps: Deps, ctx: Ctx, input: ProfileInput): Promise<Result<Changed<SafeUser>>> {
+  const user = await deps.db.get("users", ctx.userId);
   if (!user) return fail("not_found", "Your account wasn't found");
   let phone: string | undefined;
   if (input.phone) {
@@ -20,19 +20,19 @@ export function updateProfile(deps: Deps, ctx: Ctx, input: ProfileInput): Result
     phone = n;
   }
   const next: User = { ...user, name: input.name.trim(), phone };
-  const { value, undoId } = deps.db.transaction(ctx.agencyId, (tx) => (tx.put("users", next), next));
+  const { value, undoId } = await deps.db.transaction(ctx.agencyId, (tx) => (tx.put("users", next), next));
   const { passwordHash: _h, ...safe } = value;
   void _h;
   return ok({ value: safe, undoId });
 }
 
 /** Only the owner may edit the agency's name and mobile number. */
-export function updateAgency(deps: Deps, ctx: Ctx, input: AgencyInput): Result<Changed<Agency>> {
+export async function updateAgency(deps: Deps, ctx: Ctx, input: AgencyInput): Promise<Result<Changed<Agency>>> {
   if (ctx.role !== "owner") return fail("forbidden", "Only the owner can edit the agency");
-  const agency = deps.db.get("agencies", ctx.agencyId);
+  const agency = await deps.db.get("agencies", ctx.agencyId);
   if (!agency) return fail("not_found", "Agency not found");
   const phone = normalizePhone(input.phone);
   if (!phone) return fail("validation", "Check the mobile number", PHONE_ERR);
   const next: Agency = { ...agency, name: input.name.trim(), phone };
-  return ok(deps.db.transaction(ctx.agencyId, (tx) => (tx.put("agencies", next), next)));
+  return ok(await deps.db.transaction(ctx.agencyId, (tx) => (tx.put("agencies", next), next)));
 }

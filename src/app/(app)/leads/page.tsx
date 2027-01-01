@@ -12,14 +12,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const sp = await searchParams;
   const filters = parseFilters(sp);
   const d = deps();
-  const opts = selectOptions(d, v.ctx);
+  const opts = await selectOptions(d, v.ctx);
   // Phones open on the board, wider screens on the list; the user agent picks the first paint.
   const asked = sp.view === "board" || sp.view === "list" ? (sp.view as View) : undefined;
   const view: View = asked ?? (/Mobi/i.test((await headers()).get("user-agent") ?? "") ? "board" : "list");
+  const rows = await leadRows(d, v.ctx, filters);
+  const total = (await leadRows(d, v.ctx)).length;
   return (
     <LeadsScreen
-      rows={leadRows(d, v.ctx, filters)}
-      total={leadRows(d, v.ctx).length}
+      rows={rows}
+      total={total}
       filters={filters}
       view={view}
       now={v.ctx.now}

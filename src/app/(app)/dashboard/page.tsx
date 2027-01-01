@@ -10,6 +10,6 @@ export default async function Page() {
   const v = await requireViewer();
   const d = deps();
   // shortcut: every visible lead goes to the client so the tape switches stages without a round trip; page per stage past a few thousand leads.
-  const view = dashboardView(dashboardSummary(d, v.ctx), leadRows(d, v.ctx, { sort: "recent" }), v.ctx.now);
+  const view = dashboardView(await dashboardSummary(d, v.ctx), await leadRows(d, v.ctx, { sort: "recent" }), v.ctx.now);
   return <Dashboard view={view} agencyName={v.agency.name} />;
 }

@@ -26,7 +26,7 @@ import { checkPhoneAction, saveLeadAction } from "./actions";
 import { formErrors, localMobile, validate, toInput, type Values } from "./form-schema";
 import s from "./lead-form.module.css";
 
-type Options = ReturnType<typeof selectOptions>;
+type Options = Awaited<ReturnType<typeof selectOptions>>;
 type Dupe = { id?: string; name?: string; visible: boolean } | null;
 
 /** Order of the fields that can show an error, for the count and for focusing the first one. */

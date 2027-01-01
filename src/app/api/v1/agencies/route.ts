@@ -9,7 +9,7 @@ import { signSession } from "@/server/infrastructure/security";
 export async function POST(req: NextRequest) {
   const body = await parseBody(req, createAgencyInput);
   if (!body.ok) return body.res;
-  const res = createAgencyWithOwner(deps(), body.data, new Date());
+  const res = await createAgencyWithOwner(deps(), body.data, new Date());
   if (!res.ok) return errorResponse(res.error);
   const { agency, user } = res.value;
   return NextResponse.json(

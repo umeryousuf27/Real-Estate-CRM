@@ -3,9 +3,9 @@ import { adminOverview, agentDetail } from "@/server/queries/admin";
 import { owner, setup } from "./helpers";
 
 describe("admin overview", () => {
-  it("summarises the whole team", () => {
+  it("summarises the whole team", async () => {
     const d = setup();
-    const o = adminOverview(d, owner);
+    const o = await adminOverview(d, owner);
     expect(o.summary.members).toBe(5);
     expect(o.agents).toHaveLength(5);
     // every seeded lead is assigned to one of the agents
@@ -21,10 +21,10 @@ describe("admin overview", () => {
 });
 
 describe("agent detail", () => {
-  it("builds a detail for a real user, null for an unknown one", () => {
+  it("builds a detail for a real user, null for an unknown one", async () => {
     const d = setup();
-    expect(agentDetail(d, owner, "not-a-user")).toBeNull();
-    const det = agentDetail(d, owner, "user-kamran")!;
+    expect(await agentDetail(d, owner, "not-a-user")).toBeNull();
+    const det = (await agentDetail(d, owner, "user-kamran"))!;
     expect(det.user.name).toBe("Kamran");
     expect(det.stats.leadsTotal).toBeGreaterThan(0);
     // grouped pipeline holds exactly this agent's leads

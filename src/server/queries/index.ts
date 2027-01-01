@@ -42,9 +42,9 @@ export interface LeadRow extends LeadSummary {
   createdAt: Date;
 }
 
-function names(deps: Deps, ctx: Ctx) {
-  const projects = new Map(deps.db.list("projects", ctx.agencyId).map((p) => [p.id, p.name]));
-  const users = new Map(deps.db.list("users", ctx.agencyId).map((u) => [u.id, u.name]));
+async function names(deps: Deps, ctx: Ctx) {
+  const projects = new Map((await deps.db.list("projects", ctx.agencyId)).map((p) => [p.id, p.name]));
+  const users = new Map((await deps.db.list("users", ctx.agencyId)).map((u) => [u.id, u.name]));
   return { project: (id: string) => projects.get(id) ?? "Unknown project", user: (id: string) => users.get(id) ?? "Unknown" };
 }
 
@@ -62,11 +62,11 @@ export function toSummary(lead: Lead, projectName: string): LeadSummary {
   };
 }
 
-export function leadRows(deps: Deps, ctx: Ctx, f: Partial<LeadFilters> = {}): LeadRow[] {
-  const n = names(deps, ctx);
+export async function leadRows(deps: Deps, ctx: Ctx, f: Partial<LeadFilters> = {}): Promise<LeadRow[]> {
+  const n = await names(deps, ctx);
   const q = f.q?.toLowerCase().trim();
   const digits = q?.replace(/\D/g, "");
-  const rows = visibleLeads(deps, ctx)
+  const rows = (await visibleLeads(deps, ctx))
     .filter(
       (l) =>
         (!q || l.name.toLowerCase().includes(q) || (!!digits && (l.phone.includes(digits) || displayPhone(l.phone).replace(/\D/g, "").includes(digits)))) &&
@@ -86,9 +86,9 @@ export function leadRows(deps: Deps, ctx: Ctx, f: Partial<LeadFilters> = {}): Le
   return rows.sort((a, b) => cmp[sort](a, b) * dir);
 }
 
-export function stageCounts(deps: Deps, ctx: Ctx): Record<Stage, number> {
+export async function stageCounts(deps: Deps, ctx: Ctx): Promise<Record<Stage, number>> {
   const out = Object.fromEntries(STAGES.map((s) => [s, 0])) as Record<Stage, number>;
-  visibleLeads(deps, ctx).forEach((l) => out[l.stage]++);
+  (await visibleLeads(deps, ctx)).forEach((l) => out[l.stage]++);
   return out;
 }
 
@@ -105,11 +105,10 @@ export interface FollowUpRow {
   lead: LeadSummary;
 }
 
-function followUpRows(deps: Deps, ctx: Ctx, filter: (f: FollowUp) => boolean = () => true): FollowUpRow[] {
-  const n = names(deps, ctx);
-  const leads = new Map(visibleLeads(deps, ctx).map((l) => [l.id, l]));
-  return deps.db
-    .list("followUps", ctx.agencyId)
+async function followUpRows(deps: Deps, ctx: Ctx, filter: (f: FollowUp) => boolean = () => true): Promise<FollowUpRow[]> {
+  const n = await names(deps, ctx);
+  const leads = new Map((await visibleLeads(deps, ctx)).map((l) => [l.id, l]));
+  return (await deps.db.list("followUps", ctx.agencyId))
     .filter((f) => leads.has(f.leadId) && filter(f))
     .map((f) => {
       const lead = leads.get(f.leadId)!;
@@ -126,17 +125,17 @@ export interface FollowUpBoard {
   visitedNothingBooked: LeadSummary[];
 }
 
-export function followUpBoard(deps: Deps, ctx: Ctx): FollowUpBoard {
-  const rows = followUpRows(deps, ctx);
+export async function followUpBoard(deps: Deps, ctx: Ctx): Promise<FollowUpBoard> {
+  const rows = await followUpRows(deps, ctx);
   const by = (b: FollowUpBucket) => rows.filter((r) => r.bucket === b);
-  const n = names(deps, ctx);
+  const n = await names(deps, ctx);
   const open = new Set(rows.filter((r) => !r.doneAt).map((r) => r.lead.id));
   return {
     overdue: by("overdue").sort((a, b) => +a.dueAt - +b.dueAt),
     today: by("today").sort((a, b) => +a.dueAt - +b.dueAt),
     upcoming: by("upcoming").sort((a, b) => +a.dueAt - +b.dueAt),
     done: by("done").sort((a, b) => +b.doneAt! - +a.doneAt!),
-    visitedNothingBooked: visibleLeads(deps, ctx)
+    visitedNothingBooked: (await visibleLeads(deps, ctx))
       .filter((l) => l.visited && !isClosed(l.stage) && !open.has(l.id))
       .map((l) => toSummary(l, n.project(l.projectId))),
   };
@@ -153,11 +152,10 @@ export interface MeetingRow {
   lead: LeadSummary;
 }
 
-export function meetingsBetween(deps: Deps, ctx: Ctx, from: Date, to: Date): MeetingRow[] {
-  const n = names(deps, ctx);
-  const leads = new Map(visibleLeads(deps, ctx).map((l) => [l.id, l]));
-  return deps.db
-    .list("meetings", ctx.agencyId)
+export async function meetingsBetween(deps: Deps, ctx: Ctx, from: Date, to: Date): Promise<MeetingRow[]> {
+  const n = await names(deps, ctx);
+  const leads = new Map((await visibleLeads(deps, ctx)).map((l) => [l.id, l]));
+  return (await deps.db.list("meetings", ctx.agencyId))
     .filter((m) => !m.cancelledAt && leads.has(m.leadId) && m.startsAt >= from && m.startsAt < to)
     .sort((a, b) => +a.startsAt - +b.startsAt)
     .map((m) => {
@@ -171,11 +169,10 @@ export interface ActivityRow extends Pick<Activity, "id" | "kind" | "text" | "su
   lead: Pick<LeadSummary, "id" | "name">;
 }
 
-export function recentActivity(deps: Deps, ctx: Ctx, limit = 10, leadId?: string): ActivityRow[] {
-  const n = names(deps, ctx);
-  const leads = new Map(visibleLeads(deps, ctx).map((l) => [l.id, l]));
-  return deps.db
-    .list("activities", ctx.agencyId)
+export async function recentActivity(deps: Deps, ctx: Ctx, limit = 10, leadId?: string): Promise<ActivityRow[]> {
+  const n = await names(deps, ctx);
+  const leads = new Map((await visibleLeads(deps, ctx)).map((l) => [l.id, l]));
+  return (await deps.db.list("activities", ctx.agencyId))
     .filter((a) => leads.has(a.leadId) && (!leadId || a.leadId === leadId))
     .sort((a, b) => +b.at - +a.at)
     .slice(0, limit)
@@ -202,12 +199,20 @@ export interface LeadDetail {
   nextFollowUp?: FollowUpRow;
 }
 
-export function leadDetail(deps: Deps, ctx: Ctx, id: string): LeadDetail | null {
-  const lead = deps.db.get("leads", id);
+export async function leadDetail(deps: Deps, ctx: Ctx, id: string): Promise<LeadDetail | null> {
+  const lead = await deps.db.get("leads", id);
   if (!lead || !canSeeLead(ctx, lead)) return null;
-  const n = names(deps, ctx);
-  const followUps = followUpRows(deps, ctx, (f) => f.leadId === id).sort((a, b) => +b.dueAt - +a.dueAt);
+  const n = await names(deps, ctx);
+  const followUps = (await followUpRows(deps, ctx, (f) => f.leadId === id)).sort((a, b) => +b.dueAt - +a.dueAt);
   const open = followUps.filter((f) => !f.doneAt).sort((a, b) => +a.dueAt - +b.dueAt);
+  const meetings = (await deps.db.list("meetings", ctx.agencyId))
+    .filter((m) => m.leadId === id && !m.cancelledAt)
+    .sort((a, b) => +b.startsAt - +a.startsAt)
+    .map((m) => ({ id: m.id, type: m.type, place: m.place, projectName: n.project(m.projectId), startsAt: m.startsAt, durationMin: m.durationMin, doneAt: m.doneAt, lead: toSummary(lead, n.project(lead.projectId)) }));
+  const notes = (await deps.db.list("notes", ctx.agencyId))
+    .filter((x) => x.leadId === id)
+    .sort((a, b) => +b.at - +a.at)
+    .map((x) => ({ id: x.id, body: x.body, at: x.at, byName: n.user(x.byUserId) }));
   return {
     lead: {
       ...toSummary(lead, n.project(lead.projectId)),
@@ -228,17 +233,9 @@ export function leadDetail(deps: Deps, ctx: Ctx, id: string): LeadDetail | null 
       stageReachedAt: lead.stageReachedAt,
     },
     followUps,
-    meetings: deps.db
-      .list("meetings", ctx.agencyId)
-      .filter((m) => m.leadId === id && !m.cancelledAt)
-      .sort((a, b) => +b.startsAt - +a.startsAt)
-      .map((m) => ({ id: m.id, type: m.type, place: m.place, projectName: n.project(m.projectId), startsAt: m.startsAt, durationMin: m.durationMin, doneAt: m.doneAt, lead: toSummary(lead, n.project(lead.projectId)) })),
-    activity: recentActivity(deps, ctx, 200, id),
-    notes: deps.db
-      .list("notes", ctx.agencyId)
-      .filter((x) => x.leadId === id)
-      .sort((a, b) => +b.at - +a.at)
-      .map((x) => ({ id: x.id, body: x.body, at: x.at, byName: n.user(x.byUserId) })),
+    meetings,
+    activity: await recentActivity(deps, ctx, 200, id),
+    notes,
     nextFollowUp: open[0],
   };
 }
@@ -252,17 +249,18 @@ export interface DashboardSummary {
   activity: ActivityRow[];
 }
 
-export function dashboardSummary(deps: Deps, ctx: Ctx): DashboardSummary {
-  const board = followUpBoard(deps, ctx);
-  const leads = visibleLeads(deps, ctx);
+export async function dashboardSummary(deps: Deps, ctx: Ctx): Promise<DashboardSummary> {
+  const board = await followUpBoard(deps, ctx);
+  const leads = await visibleLeads(deps, ctx);
   const visible = new Set(leads.map((l) => l.id));
+  const meetings = await deps.db.list("meetings", ctx.agencyId);
   return {
     overdue: board.overdue.length,
     hot: leads.filter((l) => displayTemperature(l) === "hot").length,
-    visitsToday: deps.db.list("meetings", ctx.agencyId).filter((m) => m.type === "visit" && !m.cancelledAt && visible.has(m.leadId) && sameDay(m.startsAt, ctx.now)).length,
-    stages: stageCounts(deps, ctx),
+    visitsToday: meetings.filter((m) => m.type === "visit" && !m.cancelledAt && visible.has(m.leadId) && sameDay(m.startsAt, ctx.now)).length,
+    stages: await stageCounts(deps, ctx),
     followUpsToday: [...board.overdue, ...board.today],
-    activity: recentActivity(deps, ctx, 10),
+    activity: await recentActivity(deps, ctx, 10),
   };
 }
 
@@ -277,11 +275,10 @@ export interface ProjectRow {
 }
 
 /** Inventory board: each project with its units and the team working on it. All roles can view; agents' leadCount counts only their own leads. */
-export function projectRows(deps: Deps, ctx: Ctx): ProjectRow[] {
-  const users = new Map(deps.db.list("users", ctx.agencyId).map((u) => [u.id, u.name]));
-  const leads = visibleLeads(deps, ctx);
-  return deps.db
-    .list("projects", ctx.agencyId)
+export async function projectRows(deps: Deps, ctx: Ctx): Promise<ProjectRow[]> {
+  const users = new Map((await deps.db.list("users", ctx.agencyId)).map((u) => [u.id, u.name]));
+  const leads = await visibleLeads(deps, ctx);
+  return (await deps.db.list("projects", ctx.agencyId))
     .map((p) => {
       const total = p.unitsTotal ?? 0;
       const available = Math.min(p.unitsAvailable ?? 0, total);
@@ -306,12 +303,11 @@ export interface SettingsView {
 }
 
 /** The settings screen: the signed-in user, their agency, and the whole team with lead counts. */
-export function settingsView(deps: Deps, ctx: Ctx): SettingsView {
-  const agency = deps.db.get("agencies", ctx.agencyId);
-  const me = deps.db.get("users", ctx.userId);
-  const leads = deps.db.list("leads", ctx.agencyId);
-  const team = deps.db
-    .list("users", ctx.agencyId)
+export async function settingsView(deps: Deps, ctx: Ctx): Promise<SettingsView> {
+  const agency = await deps.db.get("agencies", ctx.agencyId);
+  const me = await deps.db.get("users", ctx.userId);
+  const leads = await deps.db.list("leads", ctx.agencyId);
+  const team = (await deps.db.list("users", ctx.agencyId))
     .map((u) => ({ id: u.id, name: u.name, email: u.email, role: u.role, leadCount: leads.filter((l) => l.assignedTo === u.id).length }))
     .sort((a, b) => a.name.localeCompare(b.name));
   return {
@@ -322,11 +318,10 @@ export function settingsView(deps: Deps, ctx: Ctx): SettingsView {
   };
 }
 
-export function selectOptions(deps: Deps, ctx: Ctx) {
+export async function selectOptions(deps: Deps, ctx: Ctx) {
   return {
-    projects: deps.db.list("projects", ctx.agencyId).map((p) => ({ id: p.id, name: p.name })).sort((a, b) => a.name.localeCompare(b.name)),
-    team: deps.db
-      .list("users", ctx.agencyId)
+    projects: (await deps.db.list("projects", ctx.agencyId)).map((p) => ({ id: p.id, name: p.name })).sort((a, b) => a.name.localeCompare(b.name)),
+    team: (await deps.db.list("users", ctx.agencyId))
       .map((u) => ({ id: u.id, name: u.name, role: u.role }))
       .sort((a, b) => a.name.localeCompare(b.name)),
   };

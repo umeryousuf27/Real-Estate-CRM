@@ -13,8 +13,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
   const week = parseWeek((await searchParams).week, v.ctx.now);
   const { from, to } = weekRange(week);
   // Closed leads are done with; only open ones can be booked (as in the prototype).
-  const leads = leadRows(d, v.ctx, { sort: "name" })
+  const leads = (await leadRows(d, v.ctx, { sort: "name" }))
     .filter((l) => !isClosed(l.stage))
     .map(({ id, name, projectId, projectName }) => ({ id, name, projectId, projectName }));
-  return <Meetings week={week} now={v.ctx.now} meetings={meetingsBetween(d, v.ctx, from, to)} leads={leads} projects={selectOptions(d, v.ctx).projects} />;
+  const meetings = await meetingsBetween(d, v.ctx, from, to);
+  const { projects } = await selectOptions(d, v.ctx);
+  return <Meetings week={week} now={v.ctx.now} meetings={meetings} leads={leads} projects={projects} />;
 }

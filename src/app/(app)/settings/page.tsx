@@ -7,5 +7,6 @@ export const metadata = { title: "Settings" };
 
 export default async function Page() {
   const v = await requireViewer();
-  return <SettingsScreen view={settingsView(deps(), v.ctx)} />;
+  const view = await settingsView(deps(), v.ctx);
+  return <SettingsScreen view={view} />;
 }

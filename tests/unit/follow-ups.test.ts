@@ -28,14 +28,14 @@ describe("follow-ups screen logic", () => {
 });
 
 describe("follow-up board", () => {
-  it("an agent sees only their own follow-ups", () => {
+  it("an agent sees only their own follow-ups", async () => {
     const d = setup();
-    const b = followUpBoard(d, kamran);
+    const b = await followUpBoard(d, kamran);
     const all = [...b.overdue, ...b.today, ...b.upcoming, ...b.done];
     expect(all.length).toBeGreaterThan(0);
-    const kamranLeads = new Set(d.db.list("leads").filter((l) => l.assignedTo === "user-kamran").map((l) => l.id));
+    const kamranLeads = new Set((await d.db.list("leads")).filter((l) => l.assignedTo === "user-kamran").map((l) => l.id));
     expect(all.every((f) => kamranLeads.has(f.lead.id))).toBe(true);
-    const sana = followUpBoard(d, owner).overdue.find((f) => f.lead.name === "Sana Tariq")!;
-    expect(completeFollowUp(d, kamran, sana.id, { outcome: "no_answer", note: undefined }).ok).toBe(false);
+    const sana = (await followUpBoard(d, owner)).overdue.find((f) => f.lead.name === "Sana Tariq")!;
+    expect((await completeFollowUp(d, kamran, sana.id, { outcome: "no_answer", note: undefined })).ok).toBe(false);
   });
 });

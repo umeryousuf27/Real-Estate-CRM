@@ -9,6 +9,6 @@ import { deps } from "@/server/infrastructure/container";
 export async function POST(req: NextRequest) {
   const body = await parseBody(req, emailOnlyInput);
   if (!body.ok) return body.res;
-  const res = requestEmailLink(deps(), body.data.email, await linkOrigin());
+  const res = await requestEmailLink(deps(), body.data.email, await linkOrigin());
   return res.ok ? NextResponse.json({ data: null }) : errorResponse(res.error);
 }

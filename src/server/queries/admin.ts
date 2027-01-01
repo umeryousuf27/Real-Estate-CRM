@@ -36,18 +36,18 @@ export interface AdminOverview {
   agents: AgentRow[];
 }
 
-export function adminOverview(deps: Deps, ctx: Ctx): AdminOverview {
+export async function adminOverview(deps: Deps, ctx: Ctx): Promise<AdminOverview> {
   const now = ctx.now;
   const wk = startOfWeek(now);
   const mo = startOfMonth(now);
-  const users = deps.db.list("users", ctx.agencyId);
-  const leads = deps.db.list("leads", ctx.agencyId);
-  const followUps = deps.db.list("followUps", ctx.agencyId);
-  const meetings = deps.db.list("meetings", ctx.agencyId);
+  const users = await deps.db.list("users", ctx.agencyId);
+  const leads = await deps.db.list("leads", ctx.agencyId);
+  const followUps = await deps.db.list("followUps", ctx.agencyId);
+  const meetings = await deps.db.list("meetings", ctx.agencyId);
   const agentOf = new Map(leads.map((l) => [l.id, l.assignedTo]));
 
   const lastAct = new Map<string, Date>();
-  for (const a of deps.db.list("activities", ctx.agencyId)) {
+  for (const a of await deps.db.list("activities", ctx.agencyId)) {
     const cur = lastAct.get(a.byUserId);
     if (!cur || +a.at > +cur) lastAct.set(a.byUserId, a.at);
   }
@@ -113,20 +113,20 @@ export interface AgentDetail {
   meetings: { completed: number; cancelled: number; scheduled: number; list: { id: string; at: Date; leadName: string; project: string; place: string; status: "completed" | "cancelled" | "scheduled" }[] };
 }
 
-export function agentDetail(deps: Deps, ctx: Ctx, userId: string): AgentDetail | null {
-  const u = deps.db.get("users", userId);
+export async function agentDetail(deps: Deps, ctx: Ctx, userId: string): Promise<AgentDetail | null> {
+  const u = await deps.db.get("users", userId);
   if (!u || u.agencyId !== ctx.agencyId) return null;
   const now = ctx.now;
   const wk = startOfWeek(now);
   const mo = startOfMonth(now);
 
-  const projectName = new Map(deps.db.list("projects", ctx.agencyId).map((p) => [p.id, p.name]));
-  const leads = deps.db.list("leads", ctx.agencyId).filter((l) => l.assignedTo === userId);
+  const projectName = new Map((await deps.db.list("projects", ctx.agencyId)).map((p) => [p.id, p.name]));
+  const leads = (await deps.db.list("leads", ctx.agencyId)).filter((l) => l.assignedTo === userId);
   const leadIds = new Set(leads.map((l) => l.id));
   const leadName = new Map(leads.map((l) => [l.id, l.name]));
-  const followUps = deps.db.list("followUps", ctx.agencyId).filter((f) => leadIds.has(f.leadId));
-  const meetings = deps.db.list("meetings", ctx.agencyId).filter((m) => leadIds.has(m.leadId));
-  const activities = deps.db.list("activities", ctx.agencyId).filter((a) => a.byUserId === userId || leadIds.has(a.leadId));
+  const followUps = (await deps.db.list("followUps", ctx.agencyId)).filter((f) => leadIds.has(f.leadId));
+  const meetings = (await deps.db.list("meetings", ctx.agencyId)).filter((m) => leadIds.has(m.leadId));
+  const activities = (await deps.db.list("activities", ctx.agencyId)).filter((a) => a.byUserId === userId || leadIds.has(a.leadId));
 
   // Average response time: lead created -> first non-"created" activity on that lead.
   const firstResponses: number[] = [];

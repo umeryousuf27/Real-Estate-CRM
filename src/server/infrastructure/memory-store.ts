@@ -33,24 +33,24 @@ export class MemoryStore implements DataStore {
     return randomUUID();
   }
 
-  get<K extends TableName>(table: K, id: string): Tables[K] | undefined {
+  async get<K extends TableName>(table: K, id: string): Promise<Tables[K] | undefined> {
     const row = (this.rows[table] as Map<string, Tables[K]>).get(id);
     return row ? structuredClone(row) : undefined;
   }
 
-  list<K extends TableName>(table: K, agencyId?: string): Tables[K][] {
+  async list<K extends TableName>(table: K, agencyId?: string): Promise<Tables[K][]> {
     const all = [...(this.rows[table] as Map<string, Tables[K]>).values()];
     const rows = agencyId === undefined || table === "agencies" ? all : all.filter((r) => (r as { agencyId: string }).agencyId === agencyId);
     return rows.map((r) => structuredClone(r));
   }
 
-  findUserByEmail(email: string) {
+  async findUserByEmail(email: string) {
     const e = email.trim().toLowerCase();
     const u = [...this.rows.users.values()].find((x) => x.email === e);
     return u ? structuredClone(u) : undefined;
   }
 
-  transaction<T>(agencyId: string, fn: (tx: Tx) => T): { value: T; undoId: string } {
+  async transaction<T>(agencyId: string, fn: (tx: Tx) => T): Promise<{ value: T; undoId: string }> {
     const before: UndoRecord["before"] = [];
     const seen = new Set<string>();
     const remember = (table: TableName, id: string) => {
@@ -83,7 +83,7 @@ export class MemoryStore implements DataStore {
     }
   }
 
-  undo(agencyId: string, undoId: string) {
+  async undo(agencyId: string, undoId: string) {
     const rec = this.undos.get(undoId);
     if (!rec || rec.agencyId !== agencyId || rec.expires < Date.now()) return false;
     this.undos.delete(undoId);
@@ -99,13 +99,13 @@ export class MemoryStore implements DataStore {
     }
   }
 
-  issueToken(kind: "email_link" | "password_reset", userId: string, ttlMs: number) {
+  async issueToken(kind: "email_link" | "password_reset", userId: string, ttlMs: number) {
     const token = randomBytes(24).toString("base64url");
     this.tokens.set(token, { kind, userId, expires: Date.now() + ttlMs });
     return token;
   }
 
-  consumeToken(kind: "email_link" | "password_reset", token: string) {
+  async consumeToken(kind: "email_link" | "password_reset", token: string) {
     const t = this.tokens.get(token);
     this.tokens.delete(token);
     return t && t.kind === kind && t.expires > Date.now() ? t.userId : undefined;

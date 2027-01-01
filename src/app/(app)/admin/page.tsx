@@ -7,5 +7,6 @@ export const metadata = { title: "Admin" };
 
 export default async function Page() {
   const v = await requireViewer();
-  return <AdminOverview data={adminOverview(deps(), v.ctx)} agencyName={v.agency.name} now={v.ctx.now} />;
+  const data = await adminOverview(deps(), v.ctx);
+  return <AdminOverview data={data} agencyName={v.agency.name} now={v.ctx.now} />;
 }

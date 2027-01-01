@@ -33,23 +33,23 @@ describe("email links and resets", () => {
     return { d, sent };
   };
 
-  it("a sign-in link works once, and unknown emails send nothing", () => {
+  it("a sign-in link works once, and unknown emails send nothing", async () => {
     const { d, sent } = capture();
-    expect(requestEmailLink(d, "nobody@x.pk", "http://h").ok).toBe(true);
+    expect((await requestEmailLink(d, "nobody@x.pk", "http://h")).ok).toBe(true);
     expect(sent).toHaveLength(0);
-    requestEmailLink(d, DEMO_USERS.owner, "http://h");
+    await requestEmailLink(d, DEMO_USERS.owner, "http://h");
     const token = new URL(sent[0]).searchParams.get("token")!;
     expect(sent[0]).toMatch(/^http:\/\/h\/auth\/link\?token=/);
-    expect(consumeEmailLink(d, token).ok).toBe(true);
-    expect(consumeEmailLink(d, token).ok).toBe(false);
+    expect((await consumeEmailLink(d, token)).ok).toBe(true);
+    expect((await consumeEmailLink(d, token)).ok).toBe(false);
   });
 
-  it("a reset link sets the password once", () => {
+  it("a reset link sets the password once", async () => {
     const { d, sent } = capture();
-    requestPasswordReset(d, DEMO_USERS.kamran, "http://h");
+    await requestPasswordReset(d, DEMO_USERS.kamran, "http://h");
     const token = new URL(sent[0]).searchParams.get("token")!;
-    expect(resetPassword(d, token, "brand-new-pass", NOW).ok).toBe(true);
-    expect(signIn(d, DEMO_USERS.kamran, "brand-new-pass").ok).toBe(true);
-    expect(resetPassword(d, token, "another-pass", NOW).ok).toBe(false);
+    expect((await resetPassword(d, token, "brand-new-pass", NOW)).ok).toBe(true);
+    expect((await signIn(d, DEMO_USERS.kamran, "brand-new-pass")).ok).toBe(true);
+    expect((await resetPassword(d, token, "another-pass", NOW)).ok).toBe(false);
   });
 });

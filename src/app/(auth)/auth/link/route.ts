@@ -6,7 +6,7 @@ import { deps } from "@/server/infrastructure/container";
 
 /** GET /auth/link?token= — the emailed sign-in link. Works once; a bad or used token goes back to sign in. */
 export async function GET(req: NextRequest) {
-  const res = consumeEmailLink(deps(), req.nextUrl.searchParams.get("token") ?? "");
+  const res = await consumeEmailLink(deps(), req.nextUrl.searchParams.get("token") ?? "");
   if (!res.ok) redirect("/login?error=link");
   await startSession(res.value.id);
   redirect("/dashboard");

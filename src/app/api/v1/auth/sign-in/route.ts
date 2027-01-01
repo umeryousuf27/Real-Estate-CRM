@@ -9,7 +9,7 @@ import { signSession } from "@/server/infrastructure/security";
 export async function POST(req: NextRequest) {
   const body = await parseBody(req, signInInput);
   if (!body.ok) return body.res;
-  const res = signIn(deps(), body.data.email, body.data.password);
+  const res = await signIn(deps(), body.data.email, body.data.password);
   if (!res.ok) return errorResponse(res.error);
   return NextResponse.json({ data: { token: signSession(res.value.id), user: { id: res.value.id, name: res.value.name, role: res.value.role } } });
 }

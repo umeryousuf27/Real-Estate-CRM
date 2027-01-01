@@ -7,7 +7,7 @@ import { leadRows } from "@/server/queries";
 /** GET /api/v1/leads?q&stage&projectId&source&temperature&sort&dir — the lead rows the viewer may see. */
 export const GET = route(async ({ req, ctx, deps }) => {
   const p = await parseBody(req, leadFilters);
-  return p.ok ? ok(leadRows(deps, ctx, p.data)) : p.res;
+  return p.ok ? ok(await leadRows(deps, ctx, p.data)) : p.res;
 });
 
 /** POST /api/v1/leads — create a lead. Agents always own the leads they add. */

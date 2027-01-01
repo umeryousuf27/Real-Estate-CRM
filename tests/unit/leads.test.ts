@@ -19,13 +19,13 @@ describe("leads URL filters", () => {
     expect(activeFilters(f)).toBe(2);
   });
 
-  it("the filters the screen sends narrow the rows, and agents stay limited to their own", () => {
+  it("the filters the screen sends narrow the rows, and agents stay limited to their own", async () => {
     const d = setup();
-    const hotNew = leadRows(d, owner, parseFilters({ temperature: "hot" }));
+    const hotNew = await leadRows(d, owner, parseFilters({ temperature: "hot" }));
     expect(hotNew.length).toBeGreaterThan(0);
     expect(hotNew.every((r) => r.temperature === "hot")).toBe(true);
-    expect(leadRows(d, owner, parseFilters({ q: "0300 555 0142" })).map((r) => r.name)).toEqual(["Ayesha Khan"]);
-    expect(leadRows(d, owner, parseFilters({ q: "nobody by this name" }))).toEqual([]);
-    expect(leadRows(d, kamran, parseFilters({ stage: "new" })).every((r) => r.assignedTo === "user-kamran" && r.stage === "new")).toBe(true);
+    expect((await leadRows(d, owner, parseFilters({ q: "0300 555 0142" }))).map((r) => r.name)).toEqual(["Ayesha Khan"]);
+    expect(await leadRows(d, owner, parseFilters({ q: "nobody by this name" }))).toEqual([]);
+    expect((await leadRows(d, kamran, parseFilters({ stage: "new" }))).every((r) => r.assignedTo === "user-kamran" && r.stage === "new")).toBe(true);
   });
 });

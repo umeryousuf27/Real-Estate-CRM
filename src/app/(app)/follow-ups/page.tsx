@@ -9,9 +9,9 @@ export const metadata = { title: "Follow-ups" };
 export default async function Page() {
   const v = await requireViewer();
   const d = deps();
-  const board = followUpBoard(d, v.ctx);
+  const board = await followUpBoard(d, v.ctx);
   // Closed leads need no follow-up, so the Schedule dialog leaves them out.
-  const leads = leadRows(d, v.ctx, { sort: "name" })
+  const leads = (await leadRows(d, v.ctx, { sort: "name" }))
     .filter((l) => !isClosed(l.stage))
     .map((l) => ({ id: l.id, name: l.name, projectName: l.projectName }));
   return <FollowUpsScreen board={board} now={v.ctx.now} leads={leads} />;
