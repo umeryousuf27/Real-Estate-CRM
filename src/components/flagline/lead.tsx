@@ -22,7 +22,6 @@ export interface LeadLike {
   name: string;
   projectName: string;
   temperature: Temperature;
-  qualified: boolean;
   visited: boolean;
 }
 
@@ -42,7 +41,6 @@ export function LeadSummary({ lead, link = true, extra }: { lead: LeadLike; link
       </div>
       <div className="meta mt-0.5">
         <ProjectTag name={lead.projectName} />
-        <span>{lead.qualified ? "Qualified" : "Non-qualified"}</span>
         {lead.visited && <span>Visit done</span>}
         {extra}
       </div>

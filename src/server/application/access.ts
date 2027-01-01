@@ -6,6 +6,9 @@ import type { Ctx, Deps } from "./ports";
 export const canSeeLead = (ctx: Ctx, lead: Pick<Lead, "agencyId" | "assignedTo">) =>
   lead.agencyId === ctx.agencyId && (ctx.role !== "agent" || lead.assignedTo === ctx.userId);
 
+/** Owners and managers get the admin/analytics area; agents do not. */
+export const isManager = (ctx: Ctx) => ctx.role !== "agent";
+
 export function visibleLeads(deps: Deps, ctx: Ctx): Lead[] {
   return deps.db.list("leads", ctx.agencyId).filter((l) => canSeeLead(ctx, l));
 }

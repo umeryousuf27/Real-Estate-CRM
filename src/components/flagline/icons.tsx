@@ -38,6 +38,14 @@ export function Pin({ className, style }: { className?: string; style?: React.CS
   );
 }
 
+export const ChartIcon = ({ size = 18, className }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M2 13.5h12" />
+    <rect x="3.5" y="8" width="2.4" height="4.2" rx="0.4" />
+    <rect x="7.3" y="5" width="2.4" height="7.2" rx="0.4" />
+    <rect x="11.1" y="9.5" width="2.4" height="2.7" rx="0.4" />
+  </svg>
+);
 export const PanelIcon = ({ size = 18, className }: P) => (
   <svg {...base(size)} className={className}>
     <rect x="2" y="3" width="12" height="10" rx="1.5" />

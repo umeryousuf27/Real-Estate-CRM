@@ -9,7 +9,6 @@ const blank: Values = {
   stage: "new",
   source: "meta_ad",
   assignedTo: "user-owner",
-  qualified: "0",
   temperature: "warm",
   propertyType: "",
   sizeValue: "",
@@ -43,8 +42,8 @@ describe("lead form", () => {
 
   it("sends defaults and drops the assignee for agents", () => {
     const input = leadFormInput.parse(toInput(ok, false));
-    expect(input).toMatchObject({ qualified: false, temperature: "warm", stage: "new", assignedTo: undefined, propertyType: undefined });
-    expect(leadFormInput.parse(toInput({ ...ok, qualified: "1", budgetMinLakh: "80" }, true))).toMatchObject({ qualified: true, assignedTo: "user-owner", budgetMinLakh: 80 });
+    expect(input).toMatchObject({ temperature: "warm", stage: "new", assignedTo: undefined, propertyType: undefined });
+    expect(leadFormInput.parse(toInput({ ...ok, budgetMinLakh: "80" }, true))).toMatchObject({ assignedTo: "user-owner", budgetMinLakh: 80 });
   });
 
   it("maps server field errors onto form fields and formats the mobile", () => {

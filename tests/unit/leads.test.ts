@@ -12,11 +12,11 @@ describe("leads URL filters", () => {
 
   it("writes a query string without defaults and round-trips", () => {
     expect(toQuery({ sort: "recent", dir: "asc" })).toBe("");
-    const f = parseFilters({ q: " 0300 ", qualified: "0", projectId: "proj-cc3", sort: "stage" });
+    const f = parseFilters({ q: " 0300 ", projectId: "proj-cc3", sort: "stage" });
     const q = toQuery(f, "list");
-    expect(q).toBe("?q=0300&projectId=proj-cc3&qualified=0&sort=stage&view=list");
+    expect(q).toBe("?q=0300&projectId=proj-cc3&sort=stage&view=list");
     expect(parseFilters(Object.fromEntries(new URLSearchParams(q)))).toEqual(f);
-    expect(activeFilters(f)).toBe(3);
+    expect(activeFilters(f)).toBe(2);
   });
 
   it("the filters the screen sends narrow the rows, and agents stay limited to their own", () => {

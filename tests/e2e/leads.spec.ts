@@ -81,9 +81,9 @@ test("moving a card on the board shows Undo, which puts it back", async ({ page 
   await expect(column(page, "Interested").getByRole("listitem", { name: /^Ayesha Khan/ })).toBeVisible();
 
   if (isPhone(page)) return; // touch screens use the Move menu; dragging is for a mouse
-  await column(page, "Interested").getByRole("listitem", { name: /^Ayesha Khan/ }).dragTo(column(page, "Negotiation"));
-  await expect(toast(page)).toContainText("Ayesha Khan moved to Negotiation");
-  await expect(column(page, "Negotiation").getByRole("listitem", { name: /^Ayesha Khan/ })).toBeVisible();
+  await column(page, "Interested").getByRole("listitem", { name: /^Ayesha Khan/ }).dragTo(column(page, "Closed won"));
+  await expect(toast(page)).toContainText("Ayesha Khan moved to Closed won");
+  await expect(column(page, "Closed won").getByRole("listitem", { name: /^Ayesha Khan/ })).toBeVisible();
   await undo(page);
   await expect(column(page, "Interested").getByRole("listitem", { name: /^Ayesha Khan/ })).toBeVisible();
 });
@@ -99,12 +99,12 @@ test("bulk move two leads, then Undo restores both", async ({ page }) => {
   await page.getByRole("checkbox", { name: "Select Imran Qureshi" }).check();
   const bulk = page.getByRole("region", { name: "Bulk actions" });
   await expect(bulk).toContainText("2 selected");
-  await bulk.getByLabel("Move selected leads to stage").selectOption("negotiation");
+  await bulk.getByLabel("Move selected leads to stage").selectOption("closed_won");
   await bulk.getByRole("button", { name: "Move" }).click();
 
-  await expect(toast(page)).toContainText("2 leads moved to Negotiation");
-  await expect(row("Waqar Hussain")).toContainText("Negotiation");
-  await expect(row("Imran Qureshi")).toContainText("Negotiation");
+  await expect(toast(page)).toContainText("2 leads moved to Closed won");
+  await expect(row("Waqar Hussain")).toContainText("Closed won");
+  await expect(row("Imran Qureshi")).toContainText("Closed won");
   await expect(bulk).toBeHidden();
   await undo(page);
   await expect(row("Waqar Hussain")).toContainText("New");
@@ -185,7 +185,7 @@ test("an agent sees only their own leads", async ({ page }) => {
   expect(data.length).toBeGreaterThan(0);
   expect(data.every((l: { assignedTo: string }) => l.assignedTo === "user-kamran")).toBe(true);
   // Another agent's lead is reported as missing, never as forbidden.
-  const other = await page.request.post("/api/v1/leads/lead-4/stage", { headers: { Authorization: `Bearer ${token}` }, data: { stage: "closed" } });
+  const other = await page.request.post("/api/v1/leads/lead-4/stage", { headers: { Authorization: `Bearer ${token}` }, data: { stage: "closed_won" } });
   expect(other.status()).toBe(404);
 });
 
@@ -198,7 +198,7 @@ test("REST: move a stage, bulk move, validation and undo", async ({ page }) => {
   expect(one.data.stage).toBe("interested");
   expect((await page.request.post(`/api/v1/undo/${one.undoId}`, { headers: auth })).ok()).toBe(true);
 
-  const bulk = await page.request.post("/api/v1/leads/bulk/stage", { headers: auth, data: { ids: ["lead-9", "lead-5"], stage: "negotiation" } });
+  const bulk = await page.request.post("/api/v1/leads/bulk/stage", { headers: auth, data: { ids: ["lead-9", "lead-5"], stage: "closed_won" } });
   const many = await bulk.json();
   expect(many.data.moved).toBe(2);
   expect((await page.request.post(`/api/v1/undo/${many.undoId}`, { headers: auth })).ok()).toBe(true);

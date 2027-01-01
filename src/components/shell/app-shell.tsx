@@ -19,6 +19,7 @@ const ROLE = { owner: "Owner", manager: "Manager", agent: "Agent" } as Record<st
  * a top bar with the collapse toggle and account menu, and a bottom bar on phones.
  */
 export function AppShell({ viewer, collapsed, children }: { viewer: ShellViewer; collapsed?: boolean; children: React.ReactNode }) {
+  const canAdmin = viewer.role !== "agent";
   return (
     <ToastProvider>
       <div className={styles.shell} data-shell data-collapsed={collapsed ? "true" : "false"}>
@@ -31,7 +32,7 @@ export function AppShell({ viewer, collapsed, children }: { viewer: ShellViewer;
             <CollapseToggle />
           </div>
           <p className={styles.agency}>{viewer.agencyName}</p>
-          <SideNav overdue={viewer.overdue} />
+          <SideNav overdue={viewer.overdue} canAdmin={canAdmin} />
         </aside>
 
         <header className={styles.topbar}>
@@ -47,7 +48,7 @@ export function AppShell({ viewer, collapsed, children }: { viewer: ShellViewer;
           <div className={styles.content}>{children}</div>
         </main>
 
-        <MoreMenu overdue={viewer.overdue} />
+        <MoreMenu overdue={viewer.overdue} canAdmin={canAdmin} />
       </div>
     </ToastProvider>
   );

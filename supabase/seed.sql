@@ -48,10 +48,10 @@ values (pg_temp.uid('c', 1), pg_temp.uid('a', 1), 'Chapal Courtyard 3'),
        (pg_temp.uid('c', 2), pg_temp.uid('a', 1), 'Arabian Park View'),
        (pg_temp.uid('c', 3), pg_temp.uid('a', 1), 'Double A Avenue');
 
--- Columns as in seed.ts LEADS: number, name, phone, project (c/a/d), stage index, temperature, qualified,
--- visited, source, agent, minutes since last activity. Type, size, purpose and budget follow seed.ts's
--- num % 4, num % 5 and num % 3 rules; stages reached are stamped like seed.ts's `reached` loop.
-insert into public.leads (id, agency_id, name, phone, project_id, stage, temperature, qualified, visited, source,
+-- Columns as in seed.ts LEADS: number, name, phone, project (c/a/d), stage index (0 new … 3 visit_scheduled,
+-- 4 closed_won, 5 closed_lost), temperature, visited, source, agent, minutes since last activity. Type, size,
+-- purpose and budget follow seed.ts's num % 4, num % 5 and num % 3 rules; stages reached are stamped like seed.ts.
+insert into public.leads (id, agency_id, name, phone, project_id, stage, temperature, visited, source,
                           assigned_to, property_type, size_value, size_unit, purpose, budget_min_lakh, budget_max_lakh,
                           stage_reached_at, created_at, last_activity_at)
 select pg_temp.uid('d', l.n),
@@ -61,7 +61,6 @@ select pg_temp.uid('d', l.n),
        pg_temp.uid('c', case l.proj when 'c' then 1 when 'a' then 2 else 3 end),
        (enum_range(null::public.lead_stage))[l.s + 1],
        l.temp::public.lead_temperature,
-       l.q,
        l.v,
        l.source::public.lead_source,
        a.id,
@@ -75,36 +74,42 @@ select pg_temp.uid('d', l.n),
        (r.reached ->> 'new')::timestamptz,
        now() - l.mins * interval '1 minute'
 from (values
-  (1, 'Ayesha Khan', '0300 555 0142', 'c', 2, 'warm', true, false, 'meta_ad', 'Kamran', 12),
-  (2, 'Bilal Ahmed', '0321 555 0187', 'a', 3, 'warm', true, true, 'whatsapp', 'Zainab', 40),
-  (3, 'Hina Raza', '0333 555 0119', 'd', 3, 'warm', true, false, 'referral', 'Kamran', 95),
-  (4, 'Sana Tariq', '0345 555 0163', 'd', 4, 'hot', true, true, 'meta_ad', 'Usman', 130),
-  (5, 'Omar Siddiqui', '0301 555 0128', 'c', 1, 'cold', false, false, 'meta_ad', 'Mehwish', 220),
-  (6, 'Farhan Ali', '0312 555 0171', 'a', 0, 'cold', false, false, 'whatsapp', 'Zainab', 25),
-  (7, 'Nadia Sheikh', '0300 555 0195', 'c', 5, 'hot', true, true, 'walk_in', 'Usman', 2880),
-  (8, 'Imran Qureshi', '0322 555 0134', 'd', 0, 'warm', false, false, 'meta_ad', 'Kamran', 8),
-  (9, 'Rabia Hassan', '0334 555 0156', 'c', 1, 'warm', true, false, 'referral', 'Mehwish', 300),
-  (10, 'Danish Malik', '0302 555 0177', 'a', 2, 'hot', true, false, 'meta_ad', 'Usman', 60),
-  (11, 'Mahnoor Iqbal', '0315 555 0102', 'c', 0, 'cold', false, false, 'meta_ad', 'Zainab', 15),
-  (12, 'Asad Butt', '0346 555 0149', 'd', 2, 'warm', true, false, 'whatsapp', 'Kamran', 480),
-  (13, 'Zara Ahmed', '0300 555 0181', 'a', 3, 'hot', true, false, 'meta_ad', 'Mehwish', 70),
-  (14, 'Kashif Mirza', '0323 555 0124', 'c', 1, 'cold', false, false, 'walk_in', 'Usman', 1500),
-  (15, 'Sobia Nawaz', '0333 555 0166', 'd', 4, 'hot', true, true, 'referral', 'Zainab', 200),
-  (16, 'Waqar Hussain', '0301 555 0138', 'a', 0, 'warm', true, false, 'meta_ad', 'Kamran', 5),
-  (17, 'Fatima Zaidi', '0312 555 0193', 'c', 2, 'warm', true, false, 'whatsapp', 'Mehwish', 150),
-  (18, 'Usama Rehman', '0345 555 0115', 'd', 1, 'cold', false, false, 'meta_ad', 'Usman', 4320),
-  (19, 'Amna Siddiqui', '0321 555 0159', 'a', 5, 'hot', true, true, 'referral', 'Zainab', 10080),
-  (20, 'Hamza Sheikh', '0334 555 0172', 'c', 3, 'warm', true, false, 'meta_ad', 'Kamran', 35),
-  (21, 'Mariam Javed', '0302 555 0145', 'd', 0, 'cold', false, false, 'whatsapp', 'Mehwish', 50),
-  (22, 'Saad Akhtar', '0315 555 0188', 'a', 1, 'warm', true, false, 'meta_ad', 'Usman', 600),
-  (23, 'Iqra Shah', '0346 555 0131', 'c', 2, 'cold', false, false, 'walk_in', 'Zainab', 1440),
-  (24, 'Yasir Khan', '0300 555 0107', 'd', 4, 'warm', true, true, 'meta_ad', 'Kamran', 90)
-) l(n, name, phone, proj, s, temp, q, v, source, agent, mins)
+  (1, 'Ayesha Khan', '0300 555 0142', 'c', 2, 'warm', false, 'meta_ad', 'Kamran', 12),
+  (2, 'Bilal Ahmed', '0321 555 0187', 'a', 3, 'warm', true, 'whatsapp', 'Zainab', 40),
+  (3, 'Hina Raza', '0333 555 0119', 'd', 3, 'warm', false, 'referral', 'Kamran', 95),
+  (4, 'Sana Tariq', '0345 555 0163', 'd', 4, 'hot', true, 'meta_ad', 'Usman', 130),
+  (5, 'Omar Siddiqui', '0301 555 0128', 'c', 1, 'cold', false, 'meta_ad', 'Mehwish', 220),
+  (6, 'Farhan Ali', '0312 555 0171', 'a', 0, 'cold', false, 'whatsapp', 'Zainab', 25),
+  (7, 'Nadia Sheikh', '0300 555 0195', 'c', 4, 'hot', true, 'walk_in', 'Usman', 2880),
+  (8, 'Imran Qureshi', '0322 555 0134', 'd', 0, 'warm', false, 'meta_ad', 'Kamran', 8),
+  (9, 'Rabia Hassan', '0334 555 0156', 'c', 1, 'warm', false, 'referral', 'Mehwish', 300),
+  (10, 'Danish Malik', '0302 555 0177', 'a', 2, 'hot', false, 'meta_ad', 'Usman', 60),
+  (11, 'Mahnoor Iqbal', '0315 555 0102', 'c', 0, 'cold', false, 'meta_ad', 'Zainab', 15),
+  (12, 'Asad Butt', '0346 555 0149', 'd', 2, 'warm', false, 'whatsapp', 'Kamran', 480),
+  (13, 'Zara Ahmed', '0300 555 0181', 'a', 3, 'hot', false, 'meta_ad', 'Mehwish', 70),
+  (14, 'Kashif Mirza', '0323 555 0124', 'c', 1, 'cold', false, 'walk_in', 'Usman', 1500),
+  (15, 'Sobia Nawaz', '0333 555 0166', 'd', 5, 'hot', true, 'referral', 'Zainab', 200),
+  (16, 'Waqar Hussain', '0301 555 0138', 'a', 0, 'warm', false, 'meta_ad', 'Kamran', 5),
+  (17, 'Fatima Zaidi', '0312 555 0193', 'c', 2, 'warm', false, 'whatsapp', 'Mehwish', 150),
+  (18, 'Usama Rehman', '0345 555 0115', 'd', 1, 'cold', false, 'meta_ad', 'Usman', 4320),
+  (19, 'Amna Siddiqui', '0321 555 0159', 'a', 4, 'hot', true, 'referral', 'Zainab', 10080),
+  (20, 'Hamza Sheikh', '0334 555 0172', 'c', 3, 'warm', false, 'meta_ad', 'Kamran', 35),
+  (21, 'Mariam Javed', '0302 555 0145', 'd', 0, 'cold', false, 'whatsapp', 'Mehwish', 50),
+  (22, 'Saad Akhtar', '0315 555 0188', 'a', 1, 'warm', false, 'meta_ad', 'Usman', 600),
+  (23, 'Iqra Shah', '0346 555 0131', 'c', 2, 'cold', false, 'walk_in', 'Zainab', 1440),
+  (24, 'Yasir Khan', '0300 555 0107', 'd', 3, 'warm', true, 'meta_ad', 'Kamran', 90)
+) l(n, name, phone, proj, s, temp, v, source, agent, mins)
 join public.profiles a on a.agency_id = pg_temp.uid('a', 1) and a.name = l.agent
 cross join lateral (
-  select jsonb_object_agg((enum_range(null::public.lead_stage))[i + 1],
-                          pg_temp.at(-(3 * (l.s - i) + 1 + case when i = 0 then 2 else 0 end), (10 + i) || ':00')) as reached
-  from generate_series(0, l.s) i
+  -- Active stages 0..min(s,3) stamped in order; closed_won/closed_lost (s 4/5) added as the terminal only.
+  select jsonb_object_agg(stg, ts) as reached from (
+    select (enum_range(null::public.lead_stage))[i + 1] as stg,
+           pg_temp.at(-(3 * (least(l.s, 3) - i) + 1 + case when i = 0 then 2 else 0 end), (10 + i) || ':00') as ts
+    from generate_series(0, least(l.s, 3)) i
+    union all
+    select (enum_range(null::public.lead_stage))[l.s + 1], pg_temp.at(-1, '15:00')
+    where l.s >= 4
+  ) x
 ) r;
 
 -- Each lead's "created" and "Moved to …" activity, by its agent, at the time each stage was reached.
@@ -117,7 +122,7 @@ from public.leads l join public.profiles p on p.id = l.assigned_to;
 
 insert into public.activities (agency_id, lead_id, kind, text, by_user_id, created_at)
 select l.agency_id, l.id, 'stage',
-       'Moved to ' || (array['New', 'Contacted', 'Interested', 'Visit scheduled', 'Negotiation', 'Closed'])
+       'Moved to ' || (array['New', 'Contacted', 'Interested', 'Visit scheduled', 'Closed won', 'Closed lost'])
                       [array_position(enum_range(null::public.lead_stage), e.stage::public.lead_stage)],
        l.assigned_to, e.reached::timestamptz
 from public.leads l cross join lateral jsonb_each_text(l.stage_reached_at) e(stage, reached)

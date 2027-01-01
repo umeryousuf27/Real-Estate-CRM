@@ -33,7 +33,7 @@ export interface LeadsScreenProps {
   agents: Option[];
 }
 
-const EMPTY = { q: undefined, stage: undefined, projectId: undefined, source: undefined, qualified: undefined, temperature: undefined };
+const EMPTY = { q: undefined, stage: undefined, projectId: undefined, source: undefined, temperature: undefined };
 
 const applyPatch = (rows: LeadRow[], p: Patch): LeadRow[] =>
   rows.flatMap((r) =>
@@ -263,14 +263,6 @@ export function LeadsScreen(props: LeadsScreenProps) {
                   {SOURCE_LABEL[s]}
                 </option>
               ))}
-            </select>
-          </label>
-          <label className={styles.field}>
-            Qualification
-            <select value={query.qualified ?? ""} onChange={(e) => set("qualified", e.target.value)}>
-              <option value="">Any</option>
-              <option value="1">Qualified</option>
-              <option value="0">Non-qualified</option>
             </select>
           </label>
           <div className={`${styles.field} ${styles.temps}`}>
@@ -507,13 +499,8 @@ export function LeadsScreen(props: LeadsScreenProps) {
   );
 }
 
-function Qual({ lead }: { lead: Pick<LeadRow, "qualified" | "visited"> }) {
-  return (
-    <>
-      <span>{lead.qualified ? "Qualified" : "Non-qualified"}</span>
-      {lead.visited && <span>Visit done</span>}
-    </>
-  );
+function Qual({ lead }: { lead: Pick<LeadRow, "visited"> }) {
+  return <>{lead.visited && <span>Visit done</span>}</>;
 }
 
 function Count({ n }: { n: number }) {

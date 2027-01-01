@@ -21,7 +21,7 @@ test("shows the lead, its next follow-up, requirements and contact", async ({ pa
   await expect(page.getByText(/overdue: Call after site visit/)).toBeVisible();
   await expect(page.getByText("1.5 crore – 2.5 crore")).toBeVisible();
   await expect(page.getByRole("link", { name: "WhatsApp Sana Tariq" }).filter({ visible: true })).toHaveAttribute("href", /wa\.me\/923455550163/);
-  await expect(stage(page, "Negotiation")).toHaveAttribute("aria-pressed", "true");
+  await expect(stage(page, "Closed won")).toHaveAttribute("aria-pressed", "true");
   // Visited: temperature is locked on Hot.
   await (await actions(page)).waitFor();
   await expect(tempGroup(page).getByRole("button", { name: /Warm/ })).toBeDisabled();
@@ -30,14 +30,14 @@ test("shows the lead, its next follow-up, requirements and contact", async ({ pa
 test("moving the stage, then Undo", async ({ page }) => {
   await page.goto("/leads/lead-1");
   await expect(stage(page, "Interested")).toHaveAttribute("aria-pressed", "true");
-  await stage(page, "Negotiation").click();
-  await expect(page.getByRole("status").getByText("Ayesha Khan moved to Negotiation")).toBeVisible();
-  await expect(stage(page, "Negotiation")).toHaveAttribute("aria-pressed", "true");
+  await stage(page, "Closed won").click();
+  await expect(page.getByRole("status").getByText("Ayesha Khan moved to Closed won")).toBeVisible();
+  await expect(stage(page, "Closed won")).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("tab", { name: /Activity/ }).click();
-  await expect(page.getByRole("tabpanel").getByText("Moved to Negotiation")).toBeVisible();
+  await expect(page.getByRole("tabpanel").getByText("Moved to Closed won")).toBeVisible();
   await undo(page).click();
   await expect(stage(page, "Interested")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("tabpanel").getByText("Moved to Negotiation")).toHaveCount(0);
+  await expect(page.getByRole("tabpanel").getByText("Moved to Closed won")).toHaveCount(0);
 });
 
 test("adding a note, then Undo", async ({ page }) => {

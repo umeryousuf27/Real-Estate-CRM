@@ -29,7 +29,7 @@ describe("leads", () => {
     const r = createLead(d, kamran, newLead());
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.value.value).toMatchObject({ stage: "new", temperature: "warm", qualified: false, assignedTo: "user-kamran", phone: "923001112223" });
+    expect(r.value.value).toMatchObject({ stage: "new", temperature: "warm", assignedTo: "user-kamran", phone: "923001112223" });
     const dupe = createLead(d, kamran, newLead({ name: "Again" }));
     expect(dupe.ok).toBe(false);
     if (!dupe.ok) expect(dupe.error.code).toBe("conflict");
@@ -40,11 +40,11 @@ describe("leads", () => {
     const d = setup();
     const before = d.db.get("leads", "lead-1")!;
     const acts = d.db.list("activities").length;
-    const r = moveLeadStage(d, owner, "lead-1", "negotiation");
+    const r = moveLeadStage(d, owner, "lead-1", "closed_won");
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     const after = d.db.get("leads", "lead-1")!;
-    expect(after.stage).toBe("negotiation");
+    expect(after.stage).toBe("closed_won");
     expect(after.stageReachedAt.visit_scheduled).toEqual(NOW);
     expect(undoChange(d, owner, r.value.undoId).ok).toBe(true);
     expect(d.db.get("leads", "lead-1")).toEqual(before);
@@ -54,9 +54,9 @@ describe("leads", () => {
 
   it("bulk moves only visible leads", () => {
     const d = setup();
-    expect(bulkMoveStage(d, kamran, ["lead-1", "lead-4"], "closed").ok).toBe(false);
-    const r = bulkMoveStage(d, owner, ["lead-1", "lead-4"], "negotiation");
-    expect(r.ok && r.value.value.moved).toBe(1); // lead-4 is already in negotiation
+    expect(bulkMoveStage(d, kamran, ["lead-1", "lead-4"], "closed_won").ok).toBe(false);
+    const r = bulkMoveStage(d, owner, ["lead-1", "lead-4"], "closed_won");
+    expect(r.ok && r.value.value.moved).toBe(1); // lead-4 is already closed_won in the seed
   });
 
   it("a visit makes the lead hot and locks temperature", () => {
@@ -191,7 +191,7 @@ describe("follow-ups and meetings", () => {
     const d = setup();
     const s = dashboardSummary(d, owner);
     expect(s.overdue).toBe(3);
-    expect(s.stages).toMatchObject({ new: 5, contacted: 5, interested: 5, visit_scheduled: 4, negotiation: 3, closed: 2 });
+    expect(s.stages).toMatchObject({ new: 5, contacted: 5, interested: 5, visit_scheduled: 5, closed_won: 3, closed_lost: 1 });
     expect(s.hot).toBe(8);
   });
 });

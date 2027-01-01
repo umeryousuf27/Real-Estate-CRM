@@ -46,7 +46,6 @@ export type Values = {
   stage: string;
   source: string;
   assignedTo: string;
-  qualified: "1" | "0";
   temperature: string;
   propertyType: string;
   sizeValue: string;
@@ -62,7 +61,6 @@ export function toInput(v: Values, canAssign: boolean) {
   return {
     ...v,
     assignedTo: canAssign ? v.assignedTo : undefined,
-    qualified: v.qualified === "1",
     propertyType: v.propertyType || undefined,
     purpose: v.purpose || undefined,
   };

@@ -3,7 +3,7 @@ import { leadFilters, type LeadFilters } from "@/contracts";
 export type View = "list" | "board";
 export type SearchParams = Record<string, string | string[] | undefined>;
 
-const FILTER_KEYS = ["q", "stage", "projectId", "source", "qualified", "temperature"] as const;
+const FILTER_KEYS = ["q", "stage", "projectId", "source", "temperature"] as const;
 export type FilterKey = (typeof FILTER_KEYS)[number];
 
 /** Reads filters and sort from the URL. A bad value is dropped on its own instead of resetting every filter. */

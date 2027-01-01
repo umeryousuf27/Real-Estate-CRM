@@ -59,7 +59,7 @@ Password or an emailed sign-in link, plus "Create agency" to start a new tenant 
 
 ## Features
 
-- **Pipeline** across six stages (New → Contacted → Interested → Visit scheduled → Negotiation → Closed), with a tap-to-filter ruler on the dashboard.
+- **Pipeline** across six stages (New → Contacted → Interested → Visit scheduled, then the terminal Closed won / Closed lost), with a tap-to-filter ruler on the dashboard.
 - **Leads** in a list or Kanban board, URL-based filters, bulk "move to stage", drag-and-drop, quick-add, and a ⋯ menu (Details / Edit / Delete).
 - **Temperature** as hot / warm / cold flags; a completed site visit makes a lead Hot and locks the temperature.
 - **Follow-ups** bucketed into overdue / today / upcoming / done, with a complete-and-log-outcome dialog.

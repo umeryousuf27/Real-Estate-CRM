@@ -12,7 +12,7 @@ describe("dashboard view", () => {
     const v = view();
     expect(v.date).toBe("Friday, 25 December");
     for (const s of v.stages) expect(v.leadsByStage[s.key]).toHaveLength(s.count);
-    expect(v.leadsByStage.visit_scheduled.map((l) => l.name)).toEqual(["Hamza Sheikh", "Bilal Ahmed", "Zara Ahmed", "Hina Raza"]); // most recent first
+    expect(v.leadsByStage.visit_scheduled.map((l) => l.name)).toEqual(["Hamza Sheikh", "Bilal Ahmed", "Zara Ahmed", "Yasir Khan", "Hina Raza"]); // most recent first
   });
 
   it("puts overdue follow-ups first with how late they are, then today's by time", () => {

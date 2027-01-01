@@ -1,15 +1,18 @@
 // Entities and value types. Pure TypeScript: no framework or database code in the domain.
 
-export const STAGES = ["new", "contacted", "interested", "visit_scheduled", "negotiation", "closed"] as const;
+export const STAGES = ["new", "contacted", "interested", "visit_scheduled", "closed_won", "closed_lost"] as const;
 export type Stage = (typeof STAGES)[number];
 export const STAGE_LABEL: Record<Stage, string> = {
   new: "New",
   contacted: "Contacted",
   interested: "Interested",
   visit_scheduled: "Visit scheduled",
-  negotiation: "Negotiation",
-  closed: "Closed",
+  closed_won: "Closed won",
+  closed_lost: "Closed lost",
 };
+/** The two terminal outcomes. A lead is in one of them, never both; everything else is active pipeline. */
+export const CLOSED_STAGES = ["closed_won", "closed_lost"] as const;
+export const isClosed = (stage: Stage): boolean => stage === "closed_won" || stage === "closed_lost";
 
 export const TEMPERATURES = ["hot", "warm", "cold"] as const;
 export type Temperature = (typeof TEMPERATURES)[number];
@@ -102,7 +105,6 @@ export interface Lead {
   projectId: string;
   stage: Stage;
   temperature: Temperature;
-  qualified: boolean;
   visited: boolean;
   source: Source;
   assignedTo: string; // user id

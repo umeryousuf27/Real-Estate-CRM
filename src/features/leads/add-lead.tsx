@@ -96,13 +96,6 @@ export function AddLead({ projects, agents, canAssign, away, onAdded }: { projec
             </label>
           )}
           <label>
-            Qualification
-            <select name="qualified">
-              <option value="1">Qualified</option>
-              <option value="">Non-qualified</option>
-            </select>
-          </label>
-          <label>
             Temperature
             <select name="temperature">
               <option value="warm">Warm</option>

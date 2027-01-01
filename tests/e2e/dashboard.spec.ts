@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { signInAs } from "./helpers";
 
 const stage = (page: Page, name: string) => page.getByRole("button", { name: new RegExp(`^${name}: \\d+ leads$`) });
-const leadsPanel = (page: Page) => page.getByRole("region", { name: /^(New|Contacted|Interested|Visit scheduled|Negotiation|Closed)$/ });
+const leadsPanel = (page: Page) => page.getByRole("region", { name: /^(New|Contacted|Interested|Visit scheduled|Closed won|Closed lost)$/ });
 
 async function stageTotal(page: Page) {
   const labels = await page.locator("[data-stop]").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label") ?? ""));

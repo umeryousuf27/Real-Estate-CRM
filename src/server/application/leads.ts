@@ -1,7 +1,7 @@
 import type { LeadInput } from "@/contracts";
 import { fail, ok, type Result } from "../domain/result";
 import { displayPhone, normalizePhone, stageIndex } from "../domain/rules";
-import { STAGE_LABEL, STAGES, TEMPERATURE_LABEL, type Activity, type Lead, type Stage, type Temperature } from "../domain/types";
+import { isClosed, STAGE_LABEL, STAGES, TEMPERATURE_LABEL, type Activity, type Lead, type Stage, type Temperature } from "../domain/types";
 import { canSeeLead, loadLead } from "./access";
 import type { Ctx, Deps, Tx } from "./ports";
 
@@ -17,11 +17,18 @@ export function activity(deps: Deps, ctx: Ctx, leadId: string, kind: Activity["k
 /** Moving forward stamps every stage passed through; moving back clears the stages ahead. */
 export function withStage(lead: Lead, stage: Stage, now: Date): Lead {
   const reached = { ...lead.stageReachedAt };
-  const to = stageIndex(stage);
+  // closed_won / closed_lost are alternative end states, reached after the four active stages — never stamped as passed-through.
+  const terminal = isClosed(stage);
+  const to = terminal ? stageIndex("visit_scheduled") : stageIndex(stage);
   STAGES.forEach((s, i) => {
+    if (isClosed(s)) {
+      delete reached[s];
+      return;
+    }
     if (i <= to && !reached[s]) reached[s] = now;
     if (i > to) delete reached[s];
   });
+  if (terminal) reached[stage] = now;
   return { ...lead, stage, stageReachedAt: reached, lastActivityAt: now };
 }
 
@@ -58,7 +65,6 @@ export function createLead(deps: Deps, ctx: Ctx, input: LeadInput): Result<Chang
     projectId: input.projectId,
     stage: "new",
     temperature: input.temperature,
-    qualified: input.qualified,
     visited: false,
     source: input.source,
     assignedTo: v.value.assignedTo,
@@ -101,7 +107,6 @@ export function updateLead(deps: Deps, ctx: Ctx, id: string, input: LeadInput): 
     projectId: input.projectId,
     source: input.source,
     assignedTo: ctx.role === "agent" ? old.assignedTo : v.value.assignedTo,
-    qualified: input.qualified,
     temperature,
     propertyType: input.propertyType,
     sizeValue: input.sizeValue,

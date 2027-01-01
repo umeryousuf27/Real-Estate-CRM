@@ -4,6 +4,7 @@ import { canSeeLead, visibleLeads } from "../application/access";
 import type { Ctx, Deps } from "../application/ports";
 import { dayKey, displayPhone, displayTemperature, followUpBucket, sameDay, stageIndex, type FollowUpBucket } from "../domain/rules";
 import {
+  isClosed,
   STAGES,
   type Activity,
   type FollowUp,
@@ -30,7 +31,6 @@ export interface LeadSummary {
   projectName: string;
   stage: Stage;
   temperature: Temperature; // display temperature (hot after a visit)
-  qualified: boolean;
   visited: boolean;
 }
 
@@ -58,7 +58,6 @@ export function toSummary(lead: Lead, projectName: string): LeadSummary {
     projectName,
     stage: lead.stage,
     temperature: displayTemperature(lead),
-    qualified: lead.qualified,
     visited: lead.visited,
   };
 }
@@ -74,7 +73,6 @@ export function leadRows(deps: Deps, ctx: Ctx, f: Partial<LeadFilters> = {}): Le
         (!f.stage || l.stage === f.stage) &&
         (!f.projectId || l.projectId === f.projectId) &&
         (!f.source || l.source === f.source) &&
-        (!f.qualified || l.qualified === (f.qualified === "1")) &&
         (!f.temperature || displayTemperature(l) === f.temperature),
     )
     .map((l) => ({ ...toSummary(l, n.project(l.projectId)), source: l.source, assignedTo: l.assignedTo, agentName: n.user(l.assignedTo), lastActivityAt: l.lastActivityAt, createdAt: l.createdAt }));
@@ -139,7 +137,7 @@ export function followUpBoard(deps: Deps, ctx: Ctx): FollowUpBoard {
     upcoming: by("upcoming").sort((a, b) => +a.dueAt - +b.dueAt),
     done: by("done").sort((a, b) => +b.doneAt! - +a.doneAt!),
     visitedNothingBooked: visibleLeads(deps, ctx)
-      .filter((l) => l.visited && l.stage !== "closed" && !open.has(l.id))
+      .filter((l) => l.visited && !isClosed(l.stage) && !open.has(l.id))
       .map((l) => toSummary(l, n.project(l.projectId))),
   };
 }
