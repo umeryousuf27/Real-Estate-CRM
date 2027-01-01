@@ -2,6 +2,7 @@ import type { PasswordHasher } from "../application/ports";
 import { dayKey, normalizePhone } from "../domain/rules";
 import { karachiDate } from "../domain/time";
 import {
+  STAGE_LABEL,
   STAGES,
   type Activity,
   type FollowUp,
@@ -39,32 +40,32 @@ const TYPES: PropertyType[] = ["plot", "house", "apartment", "commercial"];
 const SIZES: [number, SizeUnit][] = [[120, "sq_yd"], [5, "marla"], [240, "sq_yd"], [10, "marla"], [80, "sq_yd"]];
 const BUDGETS: [number, number][] = [[60, 90], [80, 120], [120, 180], [45, 70], [150, 250]];
 
-// id, name, phone, project, stage, temp, qualified, visited, source, agent, minutes since last activity
-const LEADS: [number, string, string, keyof typeof P, number, Temperature, 0 | 1, 0 | 1, string, string, number][] = [
-  [1, "Ayesha Khan", "0300 555 0142", "c", 2, "warm", 1, 0, "Meta ad", "Kamran", 12],
-  [2, "Bilal Ahmed", "0321 555 0187", "a", 3, "warm", 1, 1, "WhatsApp", "Zainab", 40],
-  [3, "Hina Raza", "0333 555 0119", "d", 3, "warm", 1, 0, "Referral", "Kamran", 95],
-  [4, "Sana Tariq", "0345 555 0163", "d", 4, "hot", 1, 1, "Meta ad", "Usman", 130],
-  [5, "Omar Siddiqui", "0301 555 0128", "c", 1, "cold", 0, 0, "Meta ad", "Mehwish", 220],
-  [6, "Farhan Ali", "0312 555 0171", "a", 0, "cold", 0, 0, "WhatsApp", "Zainab", 25],
-  [7, "Nadia Sheikh", "0300 555 0195", "c", 5, "hot", 1, 1, "Walk-in", "Usman", 2880],
-  [8, "Imran Qureshi", "0322 555 0134", "d", 0, "warm", 0, 0, "Meta ad", "Kamran", 8],
-  [9, "Rabia Hassan", "0334 555 0156", "c", 1, "warm", 1, 0, "Referral", "Mehwish", 300],
-  [10, "Danish Malik", "0302 555 0177", "a", 2, "hot", 1, 0, "Meta ad", "Usman", 60],
-  [11, "Mahnoor Iqbal", "0315 555 0102", "c", 0, "cold", 0, 0, "Meta ad", "Zainab", 15],
-  [12, "Asad Butt", "0346 555 0149", "d", 2, "warm", 1, 0, "WhatsApp", "Kamran", 480],
-  [13, "Zara Ahmed", "0300 555 0181", "a", 3, "hot", 1, 0, "Meta ad", "Mehwish", 70],
-  [14, "Kashif Mirza", "0323 555 0124", "c", 1, "cold", 0, 0, "Walk-in", "Usman", 1500],
-  [15, "Sobia Nawaz", "0333 555 0166", "d", 4, "hot", 1, 1, "Referral", "Zainab", 200],
-  [16, "Waqar Hussain", "0301 555 0138", "a", 0, "warm", 1, 0, "Meta ad", "Kamran", 5],
-  [17, "Fatima Zaidi", "0312 555 0193", "c", 2, "warm", 1, 0, "WhatsApp", "Mehwish", 150],
-  [18, "Usama Rehman", "0345 555 0115", "d", 1, "cold", 0, 0, "Meta ad", "Usman", 4320],
-  [19, "Amna Siddiqui", "0321 555 0159", "a", 5, "hot", 1, 1, "Referral", "Zainab", 10080],
-  [20, "Hamza Sheikh", "0334 555 0172", "c", 3, "warm", 1, 0, "Meta ad", "Kamran", 35],
-  [21, "Mariam Javed", "0302 555 0145", "d", 0, "cold", 0, 0, "WhatsApp", "Mehwish", 50],
-  [22, "Saad Akhtar", "0315 555 0188", "a", 1, "warm", 1, 0, "Meta ad", "Usman", 600],
-  [23, "Iqra Shah", "0346 555 0131", "c", 2, "cold", 0, 0, "Walk-in", "Zainab", 1440],
-  [24, "Yasir Khan", "0300 555 0107", "d", 4, "warm", 1, 1, "Meta ad", "Kamran", 90],
+// id, name, phone, project, stage index (0 new … 3 visit_scheduled, 4 closed_won, 5 closed_lost), temp, visited, source, agent, minutes since last activity
+const LEADS: [number, string, string, keyof typeof P, number, Temperature, 0 | 1, string, string, number][] = [
+  [1, "Ayesha Khan", "0300 555 0142", "c", 2, "warm", 0, "Meta ad", "Kamran", 12],
+  [2, "Bilal Ahmed", "0321 555 0187", "a", 3, "warm", 1, "WhatsApp", "Zainab", 40],
+  [3, "Hina Raza", "0333 555 0119", "d", 3, "warm", 0, "Referral", "Kamran", 95],
+  [4, "Sana Tariq", "0345 555 0163", "d", 4, "hot", 1, "Meta ad", "Usman", 130],
+  [5, "Omar Siddiqui", "0301 555 0128", "c", 1, "cold", 0, "Meta ad", "Mehwish", 220],
+  [6, "Farhan Ali", "0312 555 0171", "a", 0, "cold", 0, "WhatsApp", "Zainab", 25],
+  [7, "Nadia Sheikh", "0300 555 0195", "c", 4, "hot", 1, "Walk-in", "Usman", 2880],
+  [8, "Imran Qureshi", "0322 555 0134", "d", 0, "warm", 0, "Meta ad", "Kamran", 8],
+  [9, "Rabia Hassan", "0334 555 0156", "c", 1, "warm", 0, "Referral", "Mehwish", 300],
+  [10, "Danish Malik", "0302 555 0177", "a", 2, "hot", 0, "Meta ad", "Usman", 60],
+  [11, "Mahnoor Iqbal", "0315 555 0102", "c", 0, "cold", 0, "Meta ad", "Zainab", 15],
+  [12, "Asad Butt", "0346 555 0149", "d", 2, "warm", 0, "WhatsApp", "Kamran", 480],
+  [13, "Zara Ahmed", "0300 555 0181", "a", 3, "hot", 0, "Meta ad", "Mehwish", 70],
+  [14, "Kashif Mirza", "0323 555 0124", "c", 1, "cold", 0, "Walk-in", "Usman", 1500],
+  [15, "Sobia Nawaz", "0333 555 0166", "d", 5, "hot", 1, "Referral", "Zainab", 200],
+  [16, "Waqar Hussain", "0301 555 0138", "a", 0, "warm", 0, "Meta ad", "Kamran", 5],
+  [17, "Fatima Zaidi", "0312 555 0193", "c", 2, "warm", 0, "WhatsApp", "Mehwish", 150],
+  [18, "Usama Rehman", "0345 555 0115", "d", 1, "cold", 0, "Meta ad", "Usman", 4320],
+  [19, "Amna Siddiqui", "0321 555 0159", "a", 4, "hot", 1, "Referral", "Zainab", 10080],
+  [20, "Hamza Sheikh", "0334 555 0172", "c", 3, "warm", 0, "Meta ad", "Kamran", 35],
+  [21, "Mariam Javed", "0302 555 0145", "d", 0, "cold", 0, "WhatsApp", "Mehwish", 50],
+  [22, "Saad Akhtar", "0315 555 0188", "a", 1, "warm", 0, "Meta ad", "Usman", 600],
+  [23, "Iqra Shah", "0346 555 0131", "c", 2, "cold", 0, "Walk-in", "Zainab", 1440],
+  [24, "Yasir Khan", "0300 555 0107", "d", 3, "warm", 1, "Meta ad", "Kamran", 90],
 ];
 
 export function seedDemo(store: MemoryStore, hasher: PasswordHasher, now: Date) {
@@ -92,11 +93,15 @@ export function seedDemo(store: MemoryStore, hasher: PasswordHasher, now: Date) 
   const act = (leadId: string, kind: Activity["kind"], text: string, when: Date, sub?: string, by = "user-owner") =>
     store.seed("activities", { id: id("act"), agencyId: AGENCY, leadId, kind, text, sub, at: when, byUserId: by });
 
-  for (const [num, name, phone, p, stageIdx, temp, q, v, source, agent, mins] of LEADS) {
+  for (const [num, name, phone, p, stageIdx, temp, v, source, agent, mins] of LEADS) {
     const leadId = `lead-${num}`;
     const stage = STAGES[stageIdx] as Stage;
+    // closed_won / closed_lost (index 4/5) are reached after the four active stages, not stamped as passed-through.
+    const terminal = stageIdx >= 4;
+    const depth = terminal ? 3 : stageIdx;
     const reached: Partial<Record<Stage, Date>> = {};
-    for (let i = 0; i <= stageIdx; i++) reached[STAGES[i]] = at(-(3 * (stageIdx - i) + 1 + (i ? 0 : 2)), `${10 + i}:00`);
+    for (let i = 0; i <= depth; i++) reached[STAGES[i]] = at(-(3 * (depth - i) + 1 + (i ? 0 : 2)), `${10 + i}:00`);
+    if (terminal) reached[stage] = at(-1, "15:00");
     const [size, unit] = SIZES[num % 5];
     const [min, max] = BUDGETS[num % 5];
     const lead: Lead = {
@@ -107,7 +112,6 @@ export function seedDemo(store: MemoryStore, hasher: PasswordHasher, now: Date) 
       projectId: P[p],
       stage,
       temperature: temp,
-      qualified: !!q,
       visited: !!v,
       source: SOURCES[source],
       assignedTo: AGENT_IDS[agent],
@@ -123,7 +127,7 @@ export function seedDemo(store: MemoryStore, hasher: PasswordHasher, now: Date) 
     };
     store.seed("leads", lead);
     act(leadId, "created", `Lead created from ${source === "Meta ad" ? "Meta ad" : source}`, reached.new!, `Assigned to ${agent}`, AGENT_IDS[agent]);
-    for (let i = 1; i <= stageIdx; i++) act(leadId, "stage", `Moved to ${["New", "Contacted", "Interested", "Visit scheduled", "Negotiation", "Closed"][i]}`, reached[STAGES[i]]!, undefined, AGENT_IDS[agent]);
+    STAGES.filter((s) => s !== "new" && reached[s]).forEach((s) => act(leadId, "stage", `Moved to ${STAGE_LABEL[s]}`, reached[s]!, undefined, AGENT_IDS[agent]));
   }
 
   const fu = (lead: number, type: FollowUp["type"], note: string, dueAt: Date, extra: Partial<FollowUp> = {}) => {
@@ -132,7 +136,8 @@ export function seedDemo(store: MemoryStore, hasher: PasswordHasher, now: Date) 
     return f;
   };
   const mt = (lead: number, type: Meeting["type"], startsAt: Date, durationMin = 60, extra: Partial<Meeting> = {}) => {
-    const project = store.get("leads", `lead-${lead}`)!.projectId;
+    // Resolve the lead's project from the seed table (the store's get is async now; seeding stays synchronous).
+    const project = P[LEADS.find((l) => l[0] === lead)![3] as keyof typeof P];
     const m: Meeting = {
       id: id("mt"),
       agencyId: AGENCY,

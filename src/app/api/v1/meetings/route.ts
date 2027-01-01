@@ -7,7 +7,7 @@ import { meetingsBetween } from "@/server/queries";
 /** GET /api/v1/meetings?from=&to= — the viewer's meetings starting in [from, to). */
 export const GET = route(async ({ req, ctx, deps }) => {
   const p = await parseBody(req, rangeInput);
-  return p.ok ? ok(meetingsBetween(deps, ctx, p.data.from, p.data.to)) : p.res;
+  return p.ok ? ok(await meetingsBetween(deps, ctx, p.data.from, p.data.to)) : p.res;
 });
 
 /** POST /api/v1/meetings — book a site visit or office meeting; returns { meeting, overlaps }. */

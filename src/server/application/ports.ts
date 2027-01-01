@@ -24,16 +24,17 @@ export interface Tx {
  */
 export interface DataStore {
   newId(): string;
-  get<K extends TableName>(table: K, id: string): Tables[K] | undefined;
+  get<K extends TableName>(table: K, id: string): Promise<Tables[K] | undefined>;
   /** Rows of one agency (agencies: all rows). */
-  list<K extends TableName>(table: K, agencyId?: string): Tables[K][];
-  findUserByEmail(email: string): User | undefined;
-  transaction<T>(agencyId: string, fn: (tx: Tx) => T): { value: T; undoId: string };
+  list<K extends TableName>(table: K, agencyId?: string): Promise<Tables[K][]>;
+  findUserByEmail(email: string): Promise<User | undefined>;
+  /** The callback stays synchronous — read what it needs before calling transaction, then only put/remove inside. */
+  transaction<T>(agencyId: string, fn: (tx: Tx) => T): Promise<{ value: T; undoId: string }>;
   /** Restores every row the transaction touched. False if the undo has expired or belongs to another agency. */
-  undo(agencyId: string, undoId: string): boolean;
+  undo(agencyId: string, undoId: string): Promise<boolean>;
   /** One-time tokens for email sign-in links and password resets. */
-  issueToken(kind: "email_link" | "password_reset", userId: string, ttlMs: number): string;
-  consumeToken(kind: "email_link" | "password_reset", token: string): string | undefined;
+  issueToken(kind: "email_link" | "password_reset", userId: string, ttlMs: number): Promise<string>;
+  consumeToken(kind: "email_link" | "password_reset", token: string): Promise<string | undefined>;
 }
 
 export interface PasswordHasher {

@@ -12,11 +12,11 @@ export interface Viewer {
   agency: Agency;
 }
 
-function viewerFor(userId: string | null): Viewer | null {
+async function viewerFor(userId: string | null): Promise<Viewer | null> {
   if (!userId) return null;
   const d = deps();
-  const user = d.db.get("users", userId);
-  const agency = user && d.db.get("agencies", user.agencyId);
+  const user = await d.db.get("users", userId);
+  const agency = user && (await d.db.get("agencies", user.agencyId));
   if (!user || !agency) return null;
   const { passwordHash: _hash, ...safe } = user;
   void _hash;
@@ -27,7 +27,7 @@ function viewerFor(userId: string | null): Viewer | null {
 export async function getViewer(): Promise<Viewer | null> {
   const bearer = (await headers()).get("authorization")?.replace(/^Bearer\s+/i, "");
   const token = bearer || (await cookies()).get(SESSION_COOKIE)?.value;
-  return viewerFor(verifySession(token));
+  return await viewerFor(verifySession(token));
 }
 
 /** For pages and server actions: the viewer, or a redirect to sign in. */

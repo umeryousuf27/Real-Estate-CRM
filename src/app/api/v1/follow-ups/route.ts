@@ -11,7 +11,7 @@ const boardQuery = z.object({ bucket: z.enum(["overdue", "today", "upcoming", "d
 export const GET = route(async ({ req, ctx, deps }) => {
   const p = await parseBody(req, boardQuery);
   if (!p.ok) return p.res;
-  const board = followUpBoard(deps, ctx);
+  const board = await followUpBoard(deps, ctx);
   return ok(p.data.bucket ? board[p.data.bucket] : board);
 });
 

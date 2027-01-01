@@ -5,8 +5,9 @@
 
 create schema if not exists private; -- helpers and trigger functions; not exposed through the Data API
 
--- Value lists, in the same order as the TypeScript arrays. Stage order matters: 'negotiation' > 'interested'.
-create type public.lead_stage as enum ('new', 'contacted', 'interested', 'visit_scheduled', 'negotiation', 'closed');
+-- Value lists, in the same order as the TypeScript arrays. The first four are the active pipeline in order;
+-- closed_won / closed_lost are the two terminal outcomes (a lead is in one, never both).
+create type public.lead_stage as enum ('new', 'contacted', 'interested', 'visit_scheduled', 'closed_won', 'closed_lost');
 create type public.lead_temperature as enum ('hot', 'warm', 'cold');
 create type public.lead_source as enum ('meta_ad', 'whatsapp', 'referral', 'walk_in');
 create type public.user_role as enum ('owner', 'manager', 'agent');
@@ -65,7 +66,6 @@ create table public.leads (
   project_id uuid not null,
   stage public.lead_stage not null default 'new',
   temperature public.lead_temperature not null default 'warm',
-  qualified boolean not null default false,
   visited boolean not null default false,
   -- domain displayTemperature: a done site visit makes the lead hot, whatever temperature was set.
   display_temperature public.lead_temperature
@@ -94,7 +94,7 @@ create table public.leads (
   check ((size_value is null) = (size_unit is null)),
   constraint leads_stage_reached_at_check check (
     jsonb_typeof(stage_reached_at) = 'object'
-    and stage_reached_at - array['new', 'contacted', 'interested', 'visit_scheduled', 'negotiation', 'closed'] = '{}'::jsonb
+    and stage_reached_at - array['new', 'contacted', 'interested', 'visit_scheduled', 'closed_won', 'closed_lost'] = '{}'::jsonb
     and stage_reached_at ? stage::text
   )
 );

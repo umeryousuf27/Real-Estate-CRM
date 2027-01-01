@@ -42,20 +42,21 @@ describe("meetings week maths", () => {
 });
 
 describe("meetings visibility", () => {
-  it("an agent sees only their own leads' meetings, and only their own clashes", () => {
+  it("an agent sees only their own leads' meetings, and only their own clashes", async () => {
     const d = setup();
     const { from, to } = weekRange("2026-12-21");
-    const all = meetingsBetween(d, owner, from, to);
-    const mine = meetingsBetween(d, kamran, from, to);
+    const all = await meetingsBetween(d, owner, from, to);
+    const mine = await meetingsBetween(d, kamran, from, to);
     expect(mine.length).toBeGreaterThan(0);
     expect(mine.length).toBeLessThan(all.length);
-    expect(mine.every((m) => d.db.get("leads", m.lead.id)!.assignedTo === "user-kamran")).toBe(true);
+    const mineLeads = await Promise.all(mine.map((m) => d.db.get("leads", m.lead.id)));
+    expect(mineLeads.every((l) => l!.assignedTo === "user-kamran")).toBe(true);
 
     // Sobia Nawaz's office meeting (Zainab's lead) is Thursday at noon; Kamran books over it.
     const thu = karachiDate("2026-12-24", "12:00");
-    const b = bookMeeting(d, kamran, { leadId: "lead-1", type: "meeting", place: "office", startsAt: thu, durationMin: 60 });
+    const b = await bookMeeting(d, kamran, { leadId: "lead-1", type: "meeting", place: "office", startsAt: thu, durationMin: 60 });
     expect(b.ok && b.value.value.overlaps).toEqual([]);
-    const o = bookMeeting(d, owner, { leadId: "lead-1", type: "meeting", place: "office", startsAt: thu, durationMin: 30 });
+    const o = await bookMeeting(d, owner, { leadId: "lead-1", type: "meeting", place: "office", startsAt: thu, durationMin: 30 });
     expect(o.ok && o.value.value.overlaps.map((m) => m.leadId).sort()).toEqual(["lead-1", "lead-15"]);
   });
 });

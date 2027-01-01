@@ -229,7 +229,7 @@ function DayColumn({ day, list, past, now, onOpen, onSlot }: { day: string; list
         const { lane, lanes: n } = lanes.get(m)!;
         // shortcut: meetings before 9 am are pinned to the top of the tape; widen H0/H1 if agencies book outside 9 to 9.
         const pos: React.CSSProperties = { top: Math.max(yAt(m.startsAt), 0), height: h, ...(n > 1 ? { left: `calc(4px + ${lane} * (100% - 8px) / ${n})`, width: `calc((100% - 8px) / ${n} - 2px)` } : {}) };
-        const label = `${MEETING_TYPE_LABEL[m.type]} with ${m.lead.name}, ${TEMPERATURE_LABEL[t]}, ${m.lead.qualified ? "qualified" : "non-qualified"}, ${m.projectName}, ${fmtTime(m.startsAt)} to ${fmtTime(meetingEnd(m))}, ${where(m)}${m.doneAt ? ", done" : ""}`;
+        const label = `${MEETING_TYPE_LABEL[m.type]} with ${m.lead.name}, ${TEMPERATURE_LABEL[t]}, ${m.projectName}, ${fmtTime(m.startsAt)} to ${fmtTime(meetingEnd(m))}, ${where(m)}${m.doneAt ? ", done" : ""}`;
         return (
           <button key={m.id} type="button" data-mid={m.id} className={`${s.bare} ${s.mtg} ${m.doneAt ? s.done : ""}`} style={pos} aria-label={label} onClick={() => onOpen(m.id)}>
             {h < 45 ? (

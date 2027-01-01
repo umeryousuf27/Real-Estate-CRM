@@ -11,7 +11,6 @@ export interface DashLead {
   phoneIntl: string;
   projectName: string;
   temperature: LeadRow["temperature"];
-  qualified: boolean;
   visited: boolean;
 }
 
@@ -26,7 +25,7 @@ export interface DashView {
   activity: { id: string; leadId: string; name: string; text: string; time: string }[];
 }
 
-const lead = (l: DashLead): DashLead => ({ id: l.id, name: l.name, phoneIntl: l.phoneIntl, projectName: l.projectName, temperature: l.temperature, qualified: l.qualified, visited: l.visited });
+const lead = (l: DashLead): DashLead => ({ id: l.id, name: l.name, phoneIntl: l.phoneIntl, projectName: l.projectName, temperature: l.temperature, visited: l.visited });
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** "Just now", "11:20 am" today, else "Yesterday" or "Wed 23 Dec". */

@@ -23,7 +23,7 @@ export async function startSession(userId: string) {
 export async function signInAction(input: { email: string; password: string }): Promise<ActionResult> {
   const parsed = parseInput(signInInput, input);
   if (!parsed.ok) return parsed.result;
-  const res = signIn(deps(), parsed.data.email, parsed.data.password);
+  const res = await signIn(deps(), parsed.data.email, parsed.data.password);
   if (!res.ok) return { ok: false, error: res.error };
   await startSession(res.value.id);
   redirect("/dashboard");
@@ -38,20 +38,20 @@ export async function signOutAction() {
 export async function requestEmailLinkAction(email: string): Promise<ActionResult> {
   const parsed = parseInput(emailOnlyInput, { email });
   if (!parsed.ok) return parsed.result;
-  return toAction(requestEmailLink(deps(), parsed.data.email, await linkOrigin()));
+  return toAction(await requestEmailLink(deps(), parsed.data.email, await linkOrigin()));
 }
 
 export async function requestPasswordResetAction(email: string): Promise<ActionResult> {
   const parsed = parseInput(emailOnlyInput, { email });
   if (!parsed.ok) return parsed.result;
-  return toAction(requestPasswordReset(deps(), parsed.data.email, await linkOrigin()));
+  return toAction(await requestPasswordReset(deps(), parsed.data.email, await linkOrigin()));
 }
 
 /** Creates the agency and its owner, signs the owner in and opens the dashboard. */
 export async function createAgencyAction(input: { agency: string; phone: string; email: string; password: string }): Promise<ActionResult> {
   const parsed = parseInput(createAgencyInput, input);
   if (!parsed.ok) return parsed.result;
-  const res = createAgencyWithOwner(deps(), parsed.data, new Date());
+  const res = await createAgencyWithOwner(deps(), parsed.data, new Date());
   if (!res.ok) return { ok: false, error: res.error };
   await startSession(res.value.user.id);
   redirect("/dashboard");
@@ -61,7 +61,7 @@ export async function createAgencyAction(input: { agency: string; phone: string;
 export async function resetPasswordAction(token: string, password: string): Promise<ActionResult> {
   const parsed = parseInput(resetPasswordInput, { token, password });
   if (!parsed.ok) return parsed.result;
-  const res = resetPassword(deps(), parsed.data.token, parsed.data.password, new Date());
+  const res = await resetPassword(deps(), parsed.data.token, parsed.data.password, new Date());
   if (!res.ok) return { ok: false, error: res.error };
   await startSession(res.value.id);
   redirect("/dashboard");

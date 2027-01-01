@@ -1,0 +1,213 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sub {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+/* Summary / stat cards */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: linear-gradient(150deg, rgba(212, 175, 55, 0.07), transparent 42%), var(--surface);
+  border-radius: 12px;
+  padding: 16px;
+}
+.big {
+  font-size: 30px;
+  line-height: 1.1;
+  color: var(--action);
+}
+.cardLabel {
+  color: var(--muted);
+  font-size: 12px;
+}
+.cardSub {
+  color: var(--muted);
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+/* Team table */
+.tableWrap {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+.table th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--action);
+  padding: 0 12px 8px 0;
+}
+.table td {
+  padding: 12px 12px 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.table tbody tr:hover {
+  background: var(--ground);
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--muted);
+}
+.sortBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Agent detail */
+.detailHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.tabsWrap {
+  margin-top: 4px;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+.leadRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.leadRow:first-child {
+  border-top: 0;
+}
+.leadName {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.stale {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--hot);
+  border: 1px solid var(--hot);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.actRow {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.actRow:first-child {
+  border-top: 0;
+}
+.actKind {
+  flex: none;
+  width: 120px;
+  color: var(--action);
+  font-size: 12px;
+  font-weight: 600;
+  padding-top: 1px;
+}
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.filter select {
+  min-height: 36px;
+  background: var(--ground);
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  padding: 0 8px;
+  color: var(--ink);
+}
+
+/* Weekly bar chart */
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  height: 140px;
+  padding-top: 8px;
+}
+.barCol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 100%;
+}
+.barVal {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.bar {
+  width: 100%;
+  max-width: 48px;
+  min-height: 2px;
+  background: var(--action);
+  border-radius: 4px 4px 0 0;
+}
+.barLabel {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Meeting status pills */
+.status {
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 1px 8px;
+  text-transform: capitalize;
+}
+.completed {
+  color: var(--wa);
+  border: 1px solid var(--wa);
+}
+.cancelled {
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.scheduled {
+  color: var(--action);
+  border: 1px solid var(--action);
+}

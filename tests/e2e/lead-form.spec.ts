@@ -55,7 +55,6 @@ test("adding a lead with only the required fields lands on its page; Undo remove
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   const title = page.locator("section", { has: page.getByRole("heading", { level: 1 }) });
   await expect(title.getByText("Warm", { exact: true })).toBeVisible();
-  await expect(title.getByText("Non-qualified")).toBeVisible();
   await expect(title.getByText("Agent Kamran")).toBeVisible();
   await undo(page).click();
   await expect(page).toHaveURL(/\/leads$/);

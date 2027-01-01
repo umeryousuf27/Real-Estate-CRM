@@ -1,7 +1,7 @@
 import type { LeadInput } from "@/contracts";
 import { fail, ok, type Result } from "../domain/result";
 import { displayPhone, normalizePhone, stageIndex } from "../domain/rules";
-import { STAGE_LABEL, STAGES, TEMPERATURE_LABEL, type Activity, type Lead, type Stage, type Temperature } from "../domain/types";
+import { isClosed, STAGE_LABEL, STAGES, TEMPERATURE_LABEL, type Activity, type Lead, type Stage, type Temperature } from "../domain/types";
 import { canSeeLead, loadLead } from "./access";
 import type { Ctx, Deps, Tx } from "./ports";
 
@@ -17,21 +17,28 @@ export function activity(deps: Deps, ctx: Ctx, leadId: string, kind: Activity["k
 /** Moving forward stamps every stage passed through; moving back clears the stages ahead. */
 export function withStage(lead: Lead, stage: Stage, now: Date): Lead {
   const reached = { ...lead.stageReachedAt };
-  const to = stageIndex(stage);
+  // closed_won / closed_lost are alternative end states, reached after the four active stages — never stamped as passed-through.
+  const terminal = isClosed(stage);
+  const to = terminal ? stageIndex("visit_scheduled") : stageIndex(stage);
   STAGES.forEach((s, i) => {
+    if (isClosed(s)) {
+      delete reached[s];
+      return;
+    }
     if (i <= to && !reached[s]) reached[s] = now;
     if (i > to) delete reached[s];
   });
+  if (terminal) reached[stage] = now;
   return { ...lead, stage, stageReachedAt: reached, lastActivityAt: now };
 }
 
-function validateLead(deps: Deps, ctx: Ctx, input: LeadInput, exceptId?: string): Result<{ phone: string; assignedTo: string }> {
+async function validateLead(deps: Deps, ctx: Ctx, input: LeadInput, exceptId?: string): Promise<Result<{ phone: string; assignedTo: string }>> {
   const phone = normalizePhone(input.phone);
   if (!phone) return fail("validation", "Check the mobile number", { phone: "Enter a mobile number like 300 1234567" });
-  const project = deps.db.get("projects", input.projectId);
+  const project = await deps.db.get("projects", input.projectId);
   if (!project || project.agencyId !== ctx.agencyId)
     return fail("validation", "Choose a project", { projectId: "Choose the project the lead is asking about" });
-  const dupe = deps.db.list("leads", ctx.agencyId).find((l) => l.phone === phone && l.id !== exceptId);
+  const dupe = (await deps.db.list("leads", ctx.agencyId)).find((l) => l.phone === phone && l.id !== exceptId);
   if (dupe)
     return fail("conflict", "This number is already on a lead", {
       phone: canSeeLead(ctx, dupe) ? `This number is already on ${dupe.name}'s lead` : "This number is already on another agent's lead",
@@ -39,15 +46,15 @@ function validateLead(deps: Deps, ctx: Ctx, input: LeadInput, exceptId?: string)
   // Agents always own the leads they add; owners and managers may assign anyone in the agency.
   let assignedTo = ctx.userId;
   if (ctx.role !== "agent" && input.assignedTo) {
-    const agent = deps.db.get("users", input.assignedTo);
+    const agent = await deps.db.get("users", input.assignedTo);
     if (!agent || agent.agencyId !== ctx.agencyId) return fail("validation", "Choose an agent", { assignedTo: "Choose an agent in your agency" });
     assignedTo = agent.id;
   }
   return ok({ phone, assignedTo });
 }
 
-export function createLead(deps: Deps, ctx: Ctx, input: LeadInput): Result<Changed<Lead>> {
-  const v = validateLead(deps, ctx, input);
+export async function createLead(deps: Deps, ctx: Ctx, input: LeadInput): Promise<Result<Changed<Lead>>> {
+  const v = await validateLead(deps, ctx, input);
   if (!v.ok) return v;
   const base: Lead = {
     id: deps.db.newId(),
@@ -58,7 +65,6 @@ export function createLead(deps: Deps, ctx: Ctx, input: LeadInput): Result<Chang
     projectId: input.projectId,
     stage: "new",
     temperature: input.temperature,
-    qualified: input.qualified,
     visited: false,
     source: input.source,
     assignedTo: v.value.assignedTo,
@@ -74,8 +80,8 @@ export function createLead(deps: Deps, ctx: Ctx, input: LeadInput): Result<Chang
     lastActivityAt: ctx.now,
   };
   const lead = withStage(base, input.stage, ctx.now);
-  const agent = deps.db.get("users", lead.assignedTo);
-  const { value, undoId } = deps.db.transaction(ctx.agencyId, (tx) => {
+  const agent = await deps.db.get("users", lead.assignedTo);
+  const { value, undoId } = await deps.db.transaction(ctx.agencyId, (tx) => {
     tx.put("leads", lead);
     tx.put("activities", activity(deps, ctx, lead.id, "created", `Lead created from ${sourceText(lead)}`, agent ? `Assigned to ${agent.name}` : undefined));
     return lead;
@@ -85,10 +91,10 @@ export function createLead(deps: Deps, ctx: Ctx, input: LeadInput): Result<Chang
 
 const sourceText = (l: Lead) => ({ meta_ad: "Meta ad", whatsapp: "WhatsApp", referral: "a referral", walk_in: "a walk-in" })[l.source];
 
-export function updateLead(deps: Deps, ctx: Ctx, id: string, input: LeadInput): Result<Changed<Lead>> {
-  const found = loadLead(deps, ctx, id);
+export async function updateLead(deps: Deps, ctx: Ctx, id: string, input: LeadInput): Promise<Result<Changed<Lead>>> {
+  const found = await loadLead(deps, ctx, id);
   if (!found.ok) return found;
-  const v = validateLead(deps, ctx, input, id);
+  const v = await validateLead(deps, ctx, input, id);
   if (!v.ok) return v;
   const old = found.value;
   // After a site visit the lead is hot; the stored temperature can't be changed away from it.
@@ -101,7 +107,6 @@ export function updateLead(deps: Deps, ctx: Ctx, id: string, input: LeadInput): 
     projectId: input.projectId,
     source: input.source,
     assignedTo: ctx.role === "agent" ? old.assignedTo : v.value.assignedTo,
-    qualified: input.qualified,
     temperature,
     propertyType: input.propertyType,
     sizeValue: input.sizeValue,
@@ -113,7 +118,7 @@ export function updateLead(deps: Deps, ctx: Ctx, id: string, input: LeadInput): 
     lastActivityAt: ctx.now,
   };
   if (input.stage !== old.stage) lead = withStage(lead, input.stage, ctx.now);
-  const { value, undoId } = deps.db.transaction(ctx.agencyId, (tx) => {
+  const { value, undoId } = await deps.db.transaction(ctx.agencyId, (tx) => {
     tx.put("leads", lead);
     tx.put("activities", activity(deps, ctx, lead.id, "updated", "Lead details updated"));
     if (input.stage !== old.stage) tx.put("activities", activity(deps, ctx, lead.id, "stage", `Moved to ${STAGE_LABEL[input.stage]}`));
@@ -129,19 +134,19 @@ function moveIn(deps: Deps, ctx: Ctx, tx: Tx, lead: Lead, stage: Stage): Lead {
   return moved;
 }
 
-export function moveLeadStage(deps: Deps, ctx: Ctx, id: string, stage: Stage): Result<Changed<Lead>> {
-  const found = loadLead(deps, ctx, id);
+export async function moveLeadStage(deps: Deps, ctx: Ctx, id: string, stage: Stage): Promise<Result<Changed<Lead>>> {
+  const found = await loadLead(deps, ctx, id);
   if (!found.ok) return found;
   if (found.value.stage === stage) return fail("validation", `The lead is already in ${STAGE_LABEL[stage]}`);
-  return ok(deps.db.transaction(ctx.agencyId, (tx) => moveIn(deps, ctx, tx, found.value, stage)));
+  return ok(await deps.db.transaction(ctx.agencyId, (tx) => moveIn(deps, ctx, tx, found.value, stage)));
 }
 
-export function bulkMoveStage(deps: Deps, ctx: Ctx, ids: string[], stage: Stage): Result<Changed<{ moved: number }>> {
-  const leads = ids.map((id) => deps.db.get("leads", id)).filter((l): l is Lead => !!l && canSeeLead(ctx, l));
+export async function bulkMoveStage(deps: Deps, ctx: Ctx, ids: string[], stage: Stage): Promise<Result<Changed<{ moved: number }>>> {
+  const leads = (await Promise.all(ids.map((id) => deps.db.get("leads", id)))).filter((l): l is Lead => !!l && canSeeLead(ctx, l));
   if (leads.length !== ids.length) return fail("not_found", "Some of those leads don't exist or aren't assigned to you");
   const toMove = leads.filter((l) => l.stage !== stage);
   return ok(
-    deps.db.transaction(ctx.agencyId, (tx) => {
+    await deps.db.transaction(ctx.agencyId, (tx) => {
       toMove.forEach((l) => moveIn(deps, ctx, tx, l, stage));
       return { moved: toMove.length };
     }),
@@ -157,35 +162,34 @@ export function visitDoneIn(deps: Deps, ctx: Ctx, tx: Tx, lead: Lead, where: str
   return next;
 }
 
-export function markVisitDone(deps: Deps, ctx: Ctx, id: string): Result<Changed<Lead>> {
-  const found = loadLead(deps, ctx, id);
+export async function markVisitDone(deps: Deps, ctx: Ctx, id: string): Promise<Result<Changed<Lead>>> {
+  const found = await loadLead(deps, ctx, id);
   if (!found.ok) return found;
   const lead = found.value;
-  const project = deps.db.get("projects", lead.projectId);
+  const project = await deps.db.get("projects", lead.projectId);
+  // The open visit on the calendar, if any, is the one that happened. Read it (and its follow-up) before the transaction.
+  const open = (await deps.db.list("meetings", ctx.agencyId))
+    .filter((m) => m.leadId === lead.id && m.type === "visit" && !m.doneAt && !m.cancelledAt)
+    .sort((a, b) => +a.startsAt - +b.startsAt)[0];
+  const openFu = open?.followUpId ? await deps.db.get("followUps", open.followUpId) : undefined;
   return ok(
-    deps.db.transaction(ctx.agencyId, (tx) => {
-      // The open visit on the calendar, if any, is the one that happened.
-      const open = deps.db
-        .list("meetings", ctx.agencyId)
-        .filter((m) => m.leadId === lead.id && m.type === "visit" && !m.doneAt && !m.cancelledAt)
-        .sort((a, b) => +a.startsAt - +b.startsAt)[0];
+    await deps.db.transaction(ctx.agencyId, (tx) => {
       if (open) {
         tx.put("meetings", { ...open, doneAt: ctx.now });
-        const fu = open.followUpId ? deps.db.get("followUps", open.followUpId) : undefined;
-        if (fu && !fu.doneAt) tx.put("followUps", { ...fu, doneAt: ctx.now, doneNote: "Visit done" });
+        if (openFu && !openFu.doneAt) tx.put("followUps", { ...openFu, doneAt: ctx.now, doneNote: "Visit done" });
       }
       return visitDoneIn(deps, ctx, tx, lead, project?.name ?? "the site");
     }),
   );
 }
 
-export function setTemperature(deps: Deps, ctx: Ctx, id: string, temperature: Temperature): Result<Changed<Lead>> {
-  const found = loadLead(deps, ctx, id);
+export async function setTemperature(deps: Deps, ctx: Ctx, id: string, temperature: Temperature): Promise<Result<Changed<Lead>>> {
+  const found = await loadLead(deps, ctx, id);
   if (!found.ok) return found;
   if (found.value.visited) return fail("conflict", "This lead is hot since the site visit");
   if (found.value.temperature === temperature) return fail("validation", `The lead is already ${TEMPERATURE_LABEL[temperature]}`);
   return ok(
-    deps.db.transaction(ctx.agencyId, (tx) => {
+    await deps.db.transaction(ctx.agencyId, (tx) => {
       const lead = { ...found.value, temperature, lastActivityAt: ctx.now };
       tx.put("leads", lead);
       tx.put("activities", activity(deps, ctx, lead.id, "temperature", `Temperature set to ${TEMPERATURE_LABEL[temperature]}`));
@@ -195,25 +199,28 @@ export function setTemperature(deps: Deps, ctx: Ctx, id: string, temperature: Te
 }
 
 /** Owners and managers only (as RLS). Removes the lead's follow-ups, meetings, notes and activity too, like the database cascade. */
-export function deleteLead(deps: Deps, ctx: Ctx, id: string): Result<Changed<{ name: string }>> {
-  const found = loadLead(deps, ctx, id);
+export async function deleteLead(deps: Deps, ctx: Ctx, id: string): Promise<Result<Changed<{ name: string }>>> {
+  const found = await loadLead(deps, ctx, id);
   if (!found.ok) return found;
   if (ctx.role === "agent") return fail("forbidden", "Only owners and managers can delete leads");
+  // Gather the lead's related rows before the transaction, then remove them like the database cascade.
+  const related = await Promise.all(
+    (["followUps", "meetings", "notes", "activities"] as const).map(async (t) => ({ t, ids: (await deps.db.list(t, ctx.agencyId)).filter((r) => r.leadId === id).map((r) => r.id) })),
+  );
   return ok(
-    deps.db.transaction(ctx.agencyId, (tx) => {
-      for (const t of ["followUps", "meetings", "notes", "activities"] as const)
-        deps.db.list(t, ctx.agencyId).filter((r) => r.leadId === id).forEach((r) => tx.remove(t, r.id));
+    await deps.db.transaction(ctx.agencyId, (tx) => {
+      for (const { t, ids } of related) ids.forEach((rid) => tx.remove(t, rid));
       tx.remove("leads", id);
       return { name: found.value.name };
     }),
   );
 }
 
-export function addNote(deps: Deps, ctx: Ctx, leadId: string, body: string) {
-  const found = loadLead(deps, ctx, leadId);
+export async function addNote(deps: Deps, ctx: Ctx, leadId: string, body: string) {
+  const found = await loadLead(deps, ctx, leadId);
   if (!found.ok) return found;
   return ok(
-    deps.db.transaction(ctx.agencyId, (tx) => {
+    await deps.db.transaction(ctx.agencyId, (tx) => {
       const note = { id: deps.db.newId(), agencyId: ctx.agencyId, leadId, body, at: ctx.now, byUserId: ctx.userId };
       tx.put("notes", note);
       tx.put("leads", { ...found.value, lastActivityAt: ctx.now });
@@ -223,10 +230,10 @@ export function addNote(deps: Deps, ctx: Ctx, leadId: string, body: string) {
 }
 
 /** For the duplicate warning on the lead form. Agents learn only that another agent has the number. */
-export function checkPhone(deps: Deps, ctx: Ctx, phone: string, exceptId?: string) {
+export async function checkPhone(deps: Deps, ctx: Ctx, phone: string, exceptId?: string) {
   const intl = normalizePhone(phone);
   if (!intl) return ok(null);
-  const dupe = deps.db.list("leads", ctx.agencyId).find((l) => l.phone === intl && l.id !== exceptId);
+  const dupe = (await deps.db.list("leads", ctx.agencyId)).find((l) => l.phone === intl && l.id !== exceptId);
   if (!dupe) return ok(null);
   return ok(canSeeLead(ctx, dupe) ? { id: dupe.id, name: dupe.name, phone: displayPhone(dupe.phone), visible: true } : { visible: false });
 }

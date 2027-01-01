@@ -8,8 +8,8 @@ type P = { id: string };
 const NOT_FOUND = "That lead doesn't exist or isn't assigned to you";
 
 /** GET /api/v1/leads/:id — the lead with its follow-ups, meetings, notes, activity and next follow-up. */
-export const GET = route<P>(({ ctx, deps, params }) => {
-  const d = leadDetail(deps, ctx, params.id);
+export const GET = route<P>(async ({ ctx, deps, params }) => {
+  const d = await leadDetail(deps, ctx, params.id);
   return d ? ok(d) : fail("not_found", NOT_FOUND);
 });
 

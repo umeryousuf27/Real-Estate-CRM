@@ -26,7 +26,7 @@ import { checkPhoneAction, saveLeadAction } from "./actions";
 import { formErrors, localMobile, validate, toInput, type Values } from "./form-schema";
 import s from "./lead-form.module.css";
 
-type Options = ReturnType<typeof selectOptions>;
+type Options = Awaited<ReturnType<typeof selectOptions>>;
 type Dupe = { id?: string; name?: string; visible: boolean } | null;
 
 /** Order of the fields that can show an error, for the count and for focusing the first one. */
@@ -44,7 +44,6 @@ function initial(lead: LeadDetail["lead"] | undefined, viewerId: string): Values
     stage: lead?.stage ?? "new",
     source: lead?.source ?? "meta_ad",
     assignedTo: lead?.assignedTo ?? viewerId,
-    qualified: lead?.qualified ? "1" : "0",
     temperature: lead?.storedTemperature ?? "warm",
     propertyType: lead?.propertyType ?? "",
     sizeValue: str(lead?.sizeValue),
@@ -177,7 +176,7 @@ export function LeadForm({ lead, options, viewer }: { lead?: LeadDetail["lead"];
         <span>{back.text}</span>
       </Link>
       <h1 className={`h1 ${s.title}`}>{lead ? `Edit ${lead.name}` : "Add lead"}</h1>
-      <p className={s.lede}>{lead ? "Changes show on the lead and everywhere it appears." : "Name, number and project are enough to start. New leads start as non-qualified and warm; change them if you know more."}</p>
+      <p className={s.lede}>{lead ? "Changes show on the lead and everywhere it appears." : "Name, number and project are enough to start. New leads start warm; change it if you know more."}</p>
 
       <form className={s.form} noValidate onSubmit={submit}>
         <FormAlert message={alert} />
@@ -309,19 +308,6 @@ export function LeadForm({ lead, options, viewer }: { lead?: LeadDetail["lead"];
               <FieldError id="agent" message={errors.agent} />
             </div>
           )}
-          <div className={`field ${s.full}`}>
-            <span className="lbl" id="qual-lbl">
-              Qualification
-            </span>
-            <div className="chips" role="radiogroup" aria-labelledby="qual-lbl">
-              {(["1", "0"] as const).map((q) => (
-                <label key={q}>
-                  <input type="radio" name="qualified" value={q} checked={v.qualified === q} onChange={() => set("qualified", q)} />
-                  {q === "1" ? "Qualified" : "Non-qualified"}
-                </label>
-              ))}
-            </div>
-          </div>
           <div className={`field ${s.full}`}>
             <span className="lbl" id="temp-lbl">
               Temperature

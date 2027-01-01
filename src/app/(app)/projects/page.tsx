@@ -8,10 +8,11 @@ export const metadata = { title: "Projects" };
 export default async function Page() {
   const v = await requireViewer();
   const d = deps();
-  const opts = selectOptions(d, v.ctx);
+  const opts = await selectOptions(d, v.ctx);
+  const rows = await projectRows(d, v.ctx);
   return (
     <ProjectsScreen
-      rows={projectRows(d, v.ctx)}
+      rows={rows}
       agencyName={v.agency.name}
       canManage={v.ctx.role !== "agent"}
       team={opts.team.filter((u) => u.role !== "owner")}

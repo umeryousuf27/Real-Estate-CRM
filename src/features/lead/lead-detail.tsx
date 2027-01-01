@@ -17,6 +17,7 @@ import {
   PROPERTY_TYPE_LABEL,
   PURPOSE_LABEL,
   SIZE_UNIT_LABEL,
+  isClosed,
   SOURCE_LABEL,
   STAGE_LABEL,
   STAGES,
@@ -135,7 +136,7 @@ export function LeadDetailView({ detail, now }: { detail: LeadDetail; now: Date 
         <SiteIcon />
         Book meeting
       </button>
-      {!live.visited && live.stage !== "closed" && (
+      {!live.visited && !isClosed(live.stage) && (
         <button
           type="button"
           className="btn"
@@ -187,7 +188,6 @@ export function LeadDetailView({ detail, now }: { detail: LeadDetail; now: Date 
             </div>
             <div className={`meta ${s.meta}`}>
               <ProjectTag name={lead.projectName} />
-              <span>{lead.qualified ? "Qualified" : "Non-qualified"}</span>
               {live.visited && <span>Visit done</span>}
               <span>via {SOURCE_LABEL[lead.source]}</span>
               <span>Agent {lead.agentName}</span>
@@ -219,7 +219,7 @@ export function LeadDetailView({ detail, now }: { detail: LeadDetail; now: Date 
               <h2 id="stage-title" className="h2">
                 Stage
               </h2>
-              <p>{live.stage === "closed" ? "Closed" : "Tap a stage to move the lead"}</p>
+              <p>{isClosed(live.stage) ? STAGE_LABEL[live.stage] : "Tap a stage to move the lead"}</p>
             </div>
             <StageTape
               stops={stops}
