@@ -328,23 +328,4 @@ export async function selectOptions(deps: Deps, ctx: Ctx) {
   };
 }
 
-/**
- * Fire every agency table in one parallel batch to warm PgStore's per-request read cache, so the read
- * models below resolve from cache instead of paying a separate DB round-trip each. Called once per request
- * (the app layout). Harmless with the in-memory store. Results are ignored; the cache is the point.
- */
-export async function prewarm(deps: Deps, ctx: Ctx): Promise<void> {
-  await Promise.all([
-    deps.db.get("agencies", ctx.agencyId),
-    deps.db.get("users", ctx.userId),
-    deps.db.list("users", ctx.agencyId),
-    deps.db.list("projects", ctx.agencyId),
-    deps.db.list("leads", ctx.agencyId),
-    deps.db.list("followUps", ctx.agencyId),
-    deps.db.list("meetings", ctx.agencyId),
-    deps.db.list("activities", ctx.agencyId),
-    deps.db.list("notes", ctx.agencyId),
-  ]);
-}
-
 export { dayKey };
